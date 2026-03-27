@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBG · Operations Hub v1.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#000000;--gold:#C5A059;--gold-light:#D4B06A;--white:#FFFFFF;
+  --beige:#F5F5F5;--gray:#333333;--gray-dark:#1A1A1A;--gray-mid:#111111;
+  --green:#4CAF50;--purple:#9C27B0;--blue:#2196F3;--pink:#E91E63;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Poppins',sans-serif;font-size:14px;min-height:100vh;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--gray-mid)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* HEADER */
+#header{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--black);border-bottom:3px solid var(--gold);padding:0 16px}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:10px}
+.logo{font-family:'Playfair Display',serif;color:var(--gold);font-size:18px;letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--white);font-size:10px;font-family:'Poppins',sans-serif;font-weight:400;margin-left:6px;opacity:0.5}
+.header-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.lang-selector{display:flex;gap:4px;flex-shrink:0}
+.lang-btn{padding:4px 9px;border-radius:4px;border:1px solid var(--gray);background:var(--gray);color:var(--white);font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.lang-btn.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.lang-btn:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+.btn-icon{padding:5px 11px;background:transparent;border:1px solid var(--gray);color:#888;border-radius:5px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-icon:hover{border-color:var(--gold);color:var(--gold)}
+.btn-daily{border-color:rgba(197,160,89,0.4);color:var(--gold)}
+.btn-daily:hover{background:rgba(197,160,89,0.1)}
+
+/* NAV */
+#nav{position:fixed;top:63px;left:0;right:0;z-index:999;background:#080808;border-bottom:1px solid #1a1a1a}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;padding:0 16px;gap:2px;overflow-x:auto}
+.nav-tab{padding:12px 18px;border:none;background:transparent;color:var(--white);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;white-space:nowrap;position:relative}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-tab:hover:not(.active){color:var(--gold-light)}
+.nav-badge{position:absolute;top:6px;right:4px;background:var(--gold);color:var(--black);font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;display:none}
+.nav-badge.show{display:inline-block}
+
+/* MAIN */
+#main{flex:1;margin-top:109px;padding:20px;max-width:1400px;width:100%;margin-left:auto;margin-right:auto}
+.module{display:none}.module.active{display:block}
+
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;background:var(--gray-dark);border:1px solid var(--gray);color:var(--white);padding:9px 12px;border-radius:6px;font-family:'Poppins',sans-serif;font-size:13px;transition:border-color .2s}
+.search-input:focus{outline:none;border-color:var(--gold)}
+.search-input::placeholder{color:#666}
+.filter-btn{padding:7px 13px;border-radius:6px;border:1px solid var(--gray);background:transparent;color:var(--white);font-family:'Poppins',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-btn.active,.filter-btn:hover{background:var(--gold);color:var(--black);border-color:var(--gold)}
+
+/* TEMPLATE GRID */
+.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.template-card{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;padding:14px;transition:all .25s;display:flex;flex-direction:column;gap:10px}
+.template-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(197,160,89,.12)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card-num{color:var(--gold);font-size:11px;font-weight:700;opacity:.7}
+.card-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
+.badge-sales{background:rgba(197,160,89,.2);color:var(--gold);border:1px solid rgba(197,160,89,.3)}
+.badge-delivery{background:rgba(76,175,80,.2);color:#4CAF50;border:1px solid rgba(76,175,80,.3)}
+.badge-instagram{background:rgba(156,39,176,.2);color:#CE93D8;border:1px solid rgba(156,39,176,.3)}
+.badge-management{background:rgba(33,150,243,.2);color:#90CAF9;border:1px solid rgba(33,150,243,.3)}
+.badge-branding{background:rgba(233,30,99,.2);color:#F48FB1;border:1px solid rgba(233,30,99,.3)}
+.badge-canva{background:rgba(255,255,255,.06);color:#aaa;border:1px solid #333}
+.badge-gdocs{background:rgba(66,133,244,.15);color:#90CAF9;border:1px solid rgba(66,133,244,.3)}
+.badge-gsheets{background:rgba(52,168,83,.15);color:#81C784;border:1px solid rgba(52,168,83,.3)}
+.card-name{font-size:14px;font-weight:600;color:var(--white);line-height:1.4}
+.card-actions{display:flex;gap:8px;margin-top:auto}
+.btn-canva{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;background:var(--gold);color:var(--black);border:none;border-radius:6px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s}
+.btn-canva:hover{background:var(--gold-light)}
+.btn-preview{padding:8px 11px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-preview:hover{background:rgba(197,160,89,.1)}
+
+/* SCRIPTS */
+.scripts-container{display:flex;flex-direction:column;gap:14px}
+.script-category{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;overflow:hidden}
+.category-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background .2s}
+.category-header:hover{background:#191919}
+.category-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:15px}
+.category-count{color:#666;font-size:12px}
+.chevron{color:var(--gold);transition:transform .3s;font-size:16px}
+.script-category.open .chevron{transform:rotate(180deg)}
+.category-body{display:none;border-top:1px solid #1e1e1e}
+.script-category.open .category-body{display:block}
+.script-item{padding:14px 16px;border-bottom:1px solid #1a1a1a;display:flex;flex-direction:column;gap:8px}
+.script-item:last-child{border-bottom:none}
+.script-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.script-title{font-weight:600;font-size:13px;color:var(--gold-light)}
+.script-lang-tag{font-size:10px;padding:2px 7px;border-radius:3px;background:rgba(197,160,89,.1);color:var(--gold);border:1px solid rgba(197,160,89,.2);font-weight:700}
+.script-body{font-size:13px;color:#ccc;line-height:1.7;white-space:pre-wrap}
+.btn-copy{align-self:flex-start;padding:6px 13px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:5px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-copy:hover,.btn-copy.copied{background:var(--gold);color:var(--black)}
+
+/* PANELS */
+.proposal-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.proposal-layout{grid-template-columns:1fr}}
+.panel{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;padding:18px}
+.panel-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #222}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.form-input,.form-select{width:100%;background:var(--gray-dark);border:1px solid var(--gray);color:var(--white);padding:8px 11px;border-radius:6px;font-family:'Poppins',sans-serif;font-size:13px;transition:border-color .2s}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--gold)}
+.form-input::placeholder{color:#555}
+.form-select option{background:#1a1a1a}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{padding:10px 18px;background:var(--gold);color:var(--black);border:none;border-radius:6px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;width:100%}
+.btn-primary:hover{background:var(--gold-light)}
+.btn-secondary{padding:8px 14px;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{background:rgba(197,160,89,.1)}
+.proposal-output{background:#0a0a0a;border:1px solid #222;border-radius:6px;padding:14px;font-size:13px;color:#ddd;line-height:1.8;min-height:400px;white-space:pre-wrap;font-family:'Poppins',sans-serif}
+.proposal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* JOURNEY */
+.journey-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.journey-stats{display:flex;gap:12px}
+.stat-box{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;padding:10px 16px;text-align:center;min-width:72px}
+.stat-num{font-family:'Playfair Display',serif;color:var(--gold);font-size:22px}
+.stat-label{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.5px}
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.client-card{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;padding:14px;transition:all .2s}
+.client-card.action-needed{border-left:3px solid var(--gold)}
+.client-name{font-weight:700;font-size:15px;margin-bottom:3px}
+.client-meta{font-size:11px;color:#777;margin-bottom:8px}
+.phase-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;margin-bottom:8px}
+.phase-pending{background:rgba(197,160,89,.15);color:var(--gold);border:1px solid rgba(197,160,89,.3)}
+.phase-waiting{background:rgba(255,255,255,.05);color:#888;border:1px solid #333}
+.phase-done{background:rgba(76,175,80,.1);color:#81C784;border:1px solid rgba(76,175,80,.3)}
+.client-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn-sm{padding:5px 10px;font-size:11px;font-weight:600;border-radius:5px;cursor:pointer;border:1px solid;font-family:'Poppins',sans-serif;transition:all .2s}
+.btn-sm-gold{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.btn-sm-gold:hover{background:var(--gold-light)}
+.btn-sm-outline{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn-sm-outline:hover{background:rgba(197,160,89,.1)}
+.btn-sm-done{background:transparent;color:#81C784;border-color:#4CAF50}
+.btn-sm-done:hover{background:rgba(76,175,80,.1)}
+.btn-sm-danger{background:transparent;color:#ef9a9a;border-color:#e57373}
+.btn-sm-danger:hover{background:rgba(229,115,115,.1)}
+.days-counter{font-size:11px;color:#888}
+
+/* KNOWLEDGE */
+.kb-section{background:var(--gray-mid);border:1px solid var(--gray);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.kb-header{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background .2s}
+.kb-header:hover{background:#191919}
+.kb-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:15px}
+.kb-body{display:none;padding:16px;border-top:1px solid #1e1e1e}
+.kb-section.open .kb-body{display:block}
+.kb-content{font-size:13px;color:#ccc;line-height:1.9}
+.kb-content h3{color:var(--gold);font-size:14px;margin:14px 0 7px;font-family:'Playfair Display',serif}
+.kb-content h4{color:#ddd;font-size:13px;margin:10px 0 5px;font-weight:600}
+.kb-content p{margin-bottom:9px}
+.kb-content ul{padding-left:18px;margin-bottom:9px}
+.kb-content li{margin-bottom:4px}
+.kb-content strong{color:var(--gold);font-weight:600}
+.price-table{width:100%;border-collapse:collapse;margin-top:8px}
+.price-table th{background:#1a1a1a;color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 11px;text-align:left}
+.price-table td{padding:8px 11px;border-bottom:1px solid #1a1a1a;font-size:13px}
+.price-table tr:hover td{background:#0d0d0d}
+.price-fixed{color:var(--gold);font-weight:700}
+.quick-link{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:#0d0d0d;border:1px solid #1e1e1e;border-radius:6px;margin-bottom:7px;gap:10px}
+.quick-link-name{font-weight:600;font-size:13px}
+.quick-link-url{color:#888;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick-link-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:#111;border:1px solid var(--gold);border-radius:10px;padding:22px;max-width:600px;width:100%;max-height:82vh;overflow-y:auto;transform:translateY(20px);transition:transform .25s;position:relative}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:18px;margin-bottom:14px}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;color:#888;font-size:20px;cursor:pointer;z-index:1}
+.modal-close:hover{color:var(--white)}
+
+/* DAILY FOCUS MODAL */
+.modal-daily{background:#000;border:2px solid var(--gold);border-radius:12px;padding:28px;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;transform:translateY(20px);transition:transform .25s;position:relative}
+.modal-overlay.open .modal-daily{transform:translateY(0)}
+.daily-section-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:18px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.daily-section{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid #1a1a1a}
+.daily-section:last-child{border-bottom:none;margin-bottom:0}
+.daily-client-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#0d0d0d;border:1px solid #1e1e1e;border-radius:7px;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.daily-client-name{font-weight:700;font-size:13px}
+.daily-client-phase{font-size:11px;color:var(--gold)}
+.daily-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.daily-stat{background:rgba(197,160,89,.07);border:1px solid rgba(197,160,89,.2);border-radius:8px;padding:14px;text-align:center}
+.daily-stat-num{font-family:'Playfair Display',serif;color:var(--gold);font-size:26px;display:block}
+.daily-stat-label{font-size:11px;color:#888;margin-top:3px}
+.dm-generator{background:#0a0a0a;border:1px solid #222;border-radius:8px;padding:16px}
+.dm-output{background:#111;border:1px solid #333;border-radius:6px;padding:12px;font-size:12px;color:#ccc;line-height:1.7;min-height:80px;white-space:pre-wrap;margin-top:10px;font-family:'Poppins',sans-serif}
+.daily-close-btn{width:100%;padding:12px;background:var(--gold);color:var(--black);border:none;border-radius:7px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+.daily-close-btn:hover{background:var(--gold-light)}
+
+/* PREVIEW MODAL */
+.preview-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.preview-dims{font-size:12px;color:var(--gold);font-weight:600;margin-bottom:3px}
+.preview-desc{font-size:13px;color:#aaa;line-height:1.6;margin-bottom:14px}
+.preview-list{list-style:none;padding:0;margin-bottom:14px}
+.preview-list li{padding:6px 0;border-bottom:1px solid #1a1a1a;font-size:12px;color:#ccc;display:flex;gap:8px}
+.preview-list li:last-child{border-bottom:none}
+.preview-bullet{color:var(--gold);font-weight:700;flex-shrink:0}
+.preview-tag{display:inline-block;padding:3px 9px;background:rgba(197,160,89,.1);border:1px solid rgba(197,160,89,.2);border-radius:4px;font-size:11px;color:var(--gold);margin:2px;font-weight:600}
+.preview-footer{display:flex;gap:8px;padding-top:14px;border-top:1px solid #1a1a1a;margin-top:4px}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{background:#111;border:1px solid var(--gold);border-left:4px solid var(--gold);color:var(--white);padding:10px 16px;border-radius:6px;font-size:13px;font-weight:600;transform:translateX(110px);opacity:0;transition:all .3s;max-width:280px}
+.toast.show{transform:translateX(0);opacity:1}
+
+/* FOOTER */
+footer{text-align:center;padding:14px;color:#444;font-size:11px;border-top:1px solid #1a1a1a;margin-top:32px}
+.empty-state{text-align:center;padding:36px 20px;color:#555}
+.empty-state .empty-icon{font-size:38px;margin-bottom:10px}
+input[type="file"]{display:none}
+.no-results{grid-column:1/-1;text-align:center;padding:40px;color:#555}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="header-inner">
+    <div class="logo">BBG · Operations Hub <span>v1.2</span></div>
+    <div class="header-actions">
+      <button class="btn-icon btn-daily" onclick="openDailyFocus()" id="btn-daily">☀️ Daily Focus</button>
+      <button class="btn-icon" onclick="exportData()" id="btn-export">⬆ Export</button>
+      <button class="btn-icon" onclick="document.getElementById('import-file').click()" id="btn-import">⬇ Import</button>
+      <input type="file" id="import-file" accept=".json" onchange="importData(event)">
+    </div>
+    <div class="lang-selector">
+      <button class="lang-btn" onclick="setLang('PT')">PT</button>
+      <button class="lang-btn" onclick="setLang('EN')">EN</button>
+      <button class="lang-btn" onclick="setLang('ES')">ES</button>
+      <button class="lang-btn" onclick="setLang('RU')">RU</button>
+    </div>
+  </div>
+</header>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showModule(0)" id="tab0" data-i18n="tab_templates">Templates</button>
+    <button class="nav-tab" onclick="showModule(1)" id="tab1" data-i18n="tab_scripts">Scripts</button>
+    <button class="nav-tab" onclick="showModule(2)" id="tab2" data-i18n="tab_proposals">Proposals</button>
+    <button class="nav-tab" onclick="showModule(3)" id="tab3" data-i18n="tab_journey">Journey <span class="nav-badge" id="journey-badge"></span></button>
+    <button class="nav-tab" onclick="showModule(4)" id="tab4" data-i18n="tab_knowledge">Knowledge</button>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- MODULE 0: TEMPLATES -->
+  <section class="module active" id="mod-templates">
+    <div class="toolbar">
+      <input type="text" class="search-input" id="template-search" placeholder="Search templates..." oninput="renderTemplates()" data-i18n-placeholder="search_placeholder">
+      <button class="filter-btn active" onclick="setFilter('all',this)" data-i18n="cat_all">All</button>
+      <button class="filter-btn" onclick="setFilter('sales',this)" data-i18n="cat_sales">Sales</button>
+      <button class="filter-btn" onclick="setFilter('delivery',this)" data-i18n="cat_delivery">Delivery</button>
+      <button class="filter-btn" onclick="setFilter('instagram',this)" data-i18n="cat_instagram">Instagram</button>
+      <button class="filter-btn" onclick="setFilter('management',this)" data-i18n="cat_management">Management</button>
+      <button class="filter-btn" onclick="setFilter('branding',this)" data-i18n="cat_branding">Branding</button>
+    </div>
+    <div class="template-grid" id="template-grid"></div>
+  </section>
+
+  <!-- MODULE 1: SCRIPTS -->
+  <section class="module" id="mod-scripts">
+    <div class="scripts-container" id="scripts-container"></div>
+  </section>
+
+  <!-- MODULE 2: PROPOSALS -->
+  <section class="module" id="mod-proposals">
+    <div class="proposal-layout">
+      <div class="panel">
+        <div class="panel-title" data-i18n="proposal_form_title">Proposal Generator</div>
+        <div class="form-group"><label class="form-label" data-i18n="field_business_name">Business Name</label><input type="text" class="form-input" id="p-business"></div>
+        <div class="form-group"><label class="form-label" data-i18n="field_contact_name">Contact Name</label><input type="text" class="form-input" id="p-contact"></div>
+        <div class="form-group"><label class="form-label">Instagram Handle</label><input type="text" class="form-input" id="p-handle" placeholder="@username"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" data-i18n="field_business_type">Business Type</label>
+            <select class="form-select" id="p-type">
+              <option>PMU Artist</option><option>Hairstylist</option><option>Barber</option>
+              <option>Nail Artist</option><option>Educator</option><option>Salon</option><option>Clinic</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" data-i18n="field_city">City</label><input type="text" class="form-input" id="p-city"></div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="field_date">Date</label><input type="date" class="form-input" id="p-date"></div>
+        <div class="form-group"><label class="form-label" data-i18n="field_problem1">Problem 1</label><input type="text" class="form-input" id="p-prob1"></div>
+        <div class="form-group"><label class="form-label" data-i18n="field_problem2">Problem 2</label><input type="text" class="form-input" id="p-prob2"></div>
+        <div class="form-group"><label class="form-label" data-i18n="field_problem3">Problem 3</label><input type="text" class="form-input" id="p-prob3"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" data-i18n="field_better_service">BETTER Service</label><input type="text" class="form-input" id="p-better-name" placeholder="Branding + Website"></div>
+          <div class="form-group"><label class="form-label" data-i18n="field_better_value">BETTER (€)</label><input type="number" class="form-input" id="p-better-val" placeholder="1100"></div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="field_best_value">BEST (€)</label><input type="number" class="form-input" id="p-best-val" placeholder="2800"></div>
+        <div class="form-group"><label class="form-label" data-i18n="field_proposal_lang">Language</label>
+          <select class="form-select" id="p-lang">
+            <option value="PT">PT — Português</option><option value="EN">EN — English</option>
+            <option value="ES">ES — Español</option><option value="RU">RU — Русский</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="generateProposal()" data-i18n="btn_generate">Generate Proposal</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title" data-i18n="proposal_output_title">Output</div>
+        <div class="proposal-output" id="proposal-output" data-i18n="proposal_placeholder">Fill the form and click Generate...</div>
+        <div class="proposal-actions"><button class="btn-secondary" onclick="copyProposal()" data-i18n="btn_copy_all">Copy All</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: JOURNEY -->
+  <section class="module" id="mod-journey">
+    <div class="journey-header">
+      <div class="journey-stats">
+        <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-label" data-i18n="stat_clients">Clients</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-pending" style="color:#C5A059">0</div><div class="stat-label" data-i18n="stat_pending">Pending</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-done" style="color:#81C784">0</div><div class="stat-label" data-i18n="stat_done">Done</div></div>
+      </div>
+      <button class="btn-primary" style="width:auto;padding:9px 18px" onclick="openAddClient()" data-i18n="btn_add_client">+ Add Client</button>
+    </div>
+    <div class="client-grid" id="client-grid">
+      <div class="empty-state" id="journey-empty" style="grid-column:1/-1">
+        <div class="empty-icon">👥</div><p data-i18n="journey_empty">No clients yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 4: KNOWLEDGE -->
+  <section class="module" id="mod-knowledge">
+    <div id="knowledge-container"></div>
+  </section>
+</main>
+
+<!-- MODAL: Add Client -->
+<div class="modal-overlay" id="modal-add-client">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-client')">✕</button>
+    <div class="modal-title" data-i18n="btn_add_client">Add Client</div>
+    <div class="form-group"><label class="form-label" data-i18n="field_client_name">Name</label><input type="text" class="form-input" id="c-name"></div>
+    <div class="form-group"><label class="form-label" data-i18n="field_business_type">Type</label>
+      <select class="form-select" id="c-type"><option>PMU Artist</option><option>Hairstylist</option><option>Barber</option><option>Nail Artist</option><option>Educator</option><option>Salon</option><option>Clinic</option></select>
+    </div>
+    <div class="form-group"><label class="form-label" data-i18n="field_service">Service</label><input type="text" class="form-input" id="c-service" placeholder="Branding + Website"></div>
+    <div class="form-group"><label class="form-label" data-i18n="field_delivery_date">Delivery Date</label><input type="date" class="form-input" id="c-delivery"></div>
+    <div class="form-group"><label class="form-label" data-i18n="field_subscription">Subscription</label>
+      <select class="form-select" id="c-plan">
+        <option value="none" data-i18n="plan_none">None</option>
+        <option value="Visibility €99">Visibility €99/mo</option>
+        <option value="Growth €249">Growth €249/mo</option>
+        <option value="Authority €549">Authority €549/mo</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addClient()" data-i18n="btn_add_client">Add Client</button>
+  </div>
+</div>
+
+<!-- MODAL: Script Viewer -->
+<div class="modal-overlay" id="modal-script">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-script')">✕</button>
+    <div class="modal-title" id="modal-script-title">Script</div>
+    <div id="modal-script-body" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL: Template Preview -->
+<div class="modal-overlay" id="modal-preview">
+  <div class="modal" style="max-width:680px">
+    <button class="modal-close" onclick="closeModal('modal-preview')">✕</button>
+    <div id="preview-content"></div>
+  </div>
+</div>
+
+<!-- MODAL: Daily Focus -->
+<div class="modal-overlay" id="modal-daily">
+  <div class="modal-daily">
+    <button class="modal-close" onclick="closeModal('modal-daily')">✕</button>
+    <div style="font-family:'Playfair Display',serif;color:var(--gold);font-size:22px;margin-bottom:22px">☀️ <span data-i18n="daily_title">Daily Focus</span></div>
+
+    <div class="daily-section">
+      <div class="daily-section-title">🔔 <span data-i18n="daily_today">Today's Actions</span></div>
+      <div id="daily-actions-list"></div>
+    </div>
+
+    <div class="daily-section">
+      <div class="daily-section-title">⚡ <span data-i18n="daily_qdm">Quick DM Generator</span></div>
+      <div class="dm-generator">
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" data-i18n="field_handle">Handle</label>
+            <input type="text" class="form-input" id="dm-handle" placeholder="@sofia_pmu">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" data-i18n="field_segment">Segment</label>
+            <select class="form-select" id="dm-segment">
+              <option value="pmu">PMU Artist</option>
+              <option value="hair">Hairstylist</option>
+              <option value="nail">Nail Artist</option>
+              <option value="educator">Educator</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label class="form-label" data-i18n="field_dm_lang">DM Language</label>
+          <select class="form-select" id="dm-lang">
+            <option value="PT">PT</option><option value="EN">EN</option>
+            <option value="ES">ES</option><option value="RU">RU</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:auto;padding:8px 18px;margin-bottom:10px" onclick="generateDM()" data-i18n="btn_gen_dm">Generate DM</button>
+        <div class="dm-output" id="dm-output" data-i18n="dm_placeholder">Fill the fields and click Generate DM...</div>
+        <button class="btn-copy" id="dm-copy-btn" style="margin-top:8px;display:none" onclick="copyDM(this)" data-i18n="btn_copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="daily-section">
+      <div class="daily-section-title">📊 <span data-i18n="daily_summary">Day Summary</span></div>
+      <div class="daily-stat-row" id="daily-stats"></div>
+    </div>
+
+    <button class="daily-close-btn" onclick="closeModal('modal-daily')" data-i18n="btn_close">Close</button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<footer>Beauty Boost Global © 2026 · beautyboostglobal.oneapp.dev</footer>
+
+<script>
+// ─── COPY MAP (avoids inline onclick escaping bugs) ──────────────────────────
+const COPY_MAP = {};
+let copyKeyCounter = 0;
+function registerCopy(text) {
+  const key = 'ck' + (++copyKeyCounter);
+  COPY_MAP[key] = text;
+  return key;
+}
+function copyByKey(key, btn) {
+  const text = COPY_MAP[key];
+  if(!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    toast(t('toast_copied'));
+    if(btn) { const old = btn.textContent; btn.textContent = '✓'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent=old; btn.classList.remove('copied'); }, 2000); }
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(t('toast_copied'));
+    if(btn) { const old = btn.textContent; btn.textContent = '✓'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent=old; btn.classList.remove('copied'); }, 2000); }
+  });
+}
+function copyText(text) {
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+  toast(t('toast_copied'));
+}
+
+// ─── TRANSLATIONS ────────────────────────────────────────────────────────────
+const T = {
+  PT:{
+    tab_templates:'Templates',tab_scripts:'Scripts',tab_proposals:'Propostas',tab_journey:'Jornada',tab_knowledge:'Conhecimento',
+    btn_open_canva:'Abrir no Canva',btn_open_docs:'Abrir no Google Docs',btn_open_sheets:'Abrir no Google Sheets',
+    btn_copy:'Copiar',btn_generate:'Gerar Proposta',btn_copy_all:'Copiar Tudo',btn_add_client:'+ Adicionar Cliente',
+    btn_view_msg:'Ver Mensagem',btn_mark_done:'Marcar como Feito',btn_export:'⬆ Exportar',btn_import:'⬇ Importar',
+    toast_copied:'Copiado para o clipboard ✓',toast_saved:'Dados guardados ✓',toast_client_added:'Cliente adicionado ✓',toast_imported:'Dados importados ✓',
+    cat_all:'Todos',cat_sales:'Vendas',cat_delivery:'Entrega',cat_instagram:'Instagram',cat_management:'Gestão',cat_branding:'Branding',
+    cat_sales_label:'VENDAS',cat_delivery_label:'ENTREGA',cat_management_label:'GESTÃO',
+    phase_0:'Entrega Recente',phase_3:'🔔 CHECK-IN DIA 3',phase_wait1:'Aguardar resposta',
+    phase_7:'🔔 PEDIR TESTEMUNHO',phase_wait2:'Aguardar testemunho',phase_14:'🔔 PROPOSTA SUBSCRIÇÃO',
+    phase_wait3:'Aguardar decisão',phase_21:'🔔 FOLLOW-UP SUBSCRIÇÃO',phase_followup:'Em acompanhamento',
+    phase_30:'🔔 PEDIR REFERÊNCIA',phase_done:'Ciclo completo ✓',
+    stat_clients:'Clientes',stat_pending:'Pendentes',stat_done:'Concluídos',
+    journey_empty:'Sem clientes. Adiciona o primeiro para começar.',search_placeholder:'Pesquisar templates...',
+    field_business_name:'Nome do Negócio',field_contact_name:'Nome do Responsável',field_business_type:'Tipo de Negócio',
+    field_city:'Cidade',field_date:'Data',field_problem1:'Problema 1',field_problem2:'Problema 2',field_problem3:'Problema 3',
+    field_better_service:'Serviço BETTER',field_better_value:'Valor BETTER (€)',field_best_value:'Valor BEST (€)',
+    field_proposal_lang:'Idioma da proposta',field_client_name:'Nome',field_service:'Serviço entregue',
+    field_delivery_date:'Data de entrega',field_subscription:'Plano de subscrição',plan_none:'Nenhum',
+    proposal_form_title:'Gerador de Propostas',proposal_output_title:'Resultado',
+    proposal_placeholder:'Preenche o formulário e clica em Gerar...',btn_delete:'Eliminar',
+    days_since:'dias desde entrega',copy_link:'Copiar Link',open_link:'Abrir',
+    btn_preview:'👁 Preview',btn_open_in:'Abrir',btn_close:'Fechar',
+    daily_title:'Foco do Dia',daily_today:'Acções de Hoje',daily_qdm:'Quick DM Generator',
+    daily_summary:'Resumo do Dia',daily_no_actions:'Nenhuma acção urgente hoje. Mantém o ritmo! 💪',
+    field_handle:'Handle Instagram',field_segment:'Segmento',field_dm_lang:'Idioma DM',
+    btn_gen_dm:'Gerar DM',dm_placeholder:'Preenche os campos e clica em Gerar DM...',
+    stat_active:'Clientes activos',stat_next_renewal:'Próxima renovação',notif_title:'BBG · Acção Pendente',
+    notif_ask:'BBG Operations Hub quer enviar alertas de follow-up. Activar?'
+  },
+  EN:{
+    tab_templates:'Templates',tab_scripts:'Scripts',tab_proposals:'Proposals',tab_journey:'Journey',tab_knowledge:'Knowledge',
+    btn_open_canva:'Open in Canva',btn_open_docs:'Open in Google Docs',btn_open_sheets:'Open in Google Sheets',
+    btn_copy:'Copy',btn_generate:'Generate Proposal',btn_copy_all:'Copy All',btn_add_client:'+ Add Client',
+    btn_view_msg:'View Message',btn_mark_done:'Mark as Done',btn_export:'⬆ Export',btn_import:'⬇ Import',
+    toast_copied:'Copied to clipboard ✓',toast_saved:'Data saved ✓',toast_client_added:'Client added ✓',toast_imported:'Data imported ✓',
+    cat_all:'All',cat_sales:'Sales',cat_delivery:'Delivery',cat_instagram:'Instagram',cat_management:'Management',cat_branding:'Branding',
+    cat_sales_label:'SALES',cat_delivery_label:'DELIVERY',cat_management_label:'MANAGEMENT',
+    phase_0:'Recent Delivery',phase_3:'🔔 DAY 3 CHECK-IN',phase_wait1:'Awaiting response',
+    phase_7:'🔔 REQUEST TESTIMONIAL',phase_wait2:'Awaiting testimonial',phase_14:'🔔 SUBSCRIPTION PROPOSAL',
+    phase_wait3:'Awaiting decision',phase_21:'🔔 SUBSCRIPTION FOLLOW-UP',phase_followup:'In follow-up',
+    phase_30:'🔔 REQUEST REFERRAL',phase_done:'Cycle complete ✓',
+    stat_clients:'Clients',stat_pending:'Pending',stat_done:'Done',
+    journey_empty:'No clients yet. Add your first client to start tracking.',search_placeholder:'Search templates...',
+    field_business_name:'Business Name',field_contact_name:'Contact Name',field_business_type:'Business Type',
+    field_city:'City',field_date:'Date',field_problem1:'Problem 1',field_problem2:'Problem 2',field_problem3:'Problem 3',
+    field_better_service:'BETTER Service',field_better_value:'BETTER Value (€)',field_best_value:'BEST Value (€)',
+    field_proposal_lang:'Proposal language',field_client_name:'Name',field_service:'Service delivered',
+    field_delivery_date:'Delivery date',field_subscription:'Subscription plan',plan_none:'None',
+    proposal_form_title:'Proposal Generator',proposal_output_title:'Output',
+    proposal_placeholder:'Fill the form and click Generate...',btn_delete:'Delete',
+    days_since:'days since delivery',copy_link:'Copy Link',open_link:'Open',
+    btn_preview:'👁 Preview',btn_open_in:'Open',btn_close:'Close',
+    daily_title:'Daily Focus',daily_today:"Today's Actions",daily_qdm:'Quick DM Generator',
+    daily_summary:'Day Summary',daily_no_actions:'No urgent actions today. Keep the momentum! 💪',
+    field_handle:'Instagram Handle',field_segment:'Segment',field_dm_lang:'DM Language',
+    btn_gen_dm:'Generate DM',dm_placeholder:'Fill the fields and click Generate DM...',
+    stat_active:'Active clients',stat_next_renewal:'Next renewal',notif_title:'BBG · Action Pending',
+    notif_ask:'BBG Operations Hub wants to send follow-up alerts. Enable?'
+  },
+  ES:{
+    tab_templates:'Plantillas',tab_scripts:'Scripts',tab_proposals:'Propuestas',tab_journey:'Jornada',tab_knowledge:'Conocimiento',
+    btn_open_canva:'Abrir en Canva',btn_open_docs:'Abrir en Google Docs',btn_open_sheets:'Abrir en Google Sheets',
+    btn_copy:'Copiar',btn_generate:'Generar Propuesta',btn_copy_all:'Copiar Todo',btn_add_client:'+ Añadir Cliente',
+    btn_view_msg:'Ver Mensaje',btn_mark_done:'Marcar como Hecho',btn_export:'⬆ Exportar',btn_import:'⬇ Importar',
+    toast_copied:'Copiado al portapapeles ✓',toast_saved:'Datos guardados ✓',toast_client_added:'Cliente añadido ✓',toast_imported:'Datos importados ✓',
+    cat_all:'Todos',cat_sales:'Ventas',cat_delivery:'Entrega',cat_instagram:'Instagram',cat_management:'Gestión',cat_branding:'Branding',
+    cat_sales_label:'VENTAS',cat_delivery_label:'ENTREGA',cat_management_label:'GESTIÓN',
+    phase_0:'Entrega Reciente',phase_3:'🔔 CHECK-IN DÍA 3',phase_wait1:'Esperando respuesta',
+    phase_7:'🔔 PEDIR TESTIMONIO',phase_wait2:'Esperando testimonio',phase_14:'🔔 PROPUESTA SUSCRIPCIÓN',
+    phase_wait3:'Esperando decisión',phase_21:'🔔 SEGUIMIENTO SUSCRIPCIÓN',phase_followup:'En seguimiento',
+    phase_30:'🔔 PEDIR REFERENCIA',phase_done:'Ciclo completo ✓',
+    stat_clients:'Clientes',stat_pending:'Pendientes',stat_done:'Hechos',
+    journey_empty:'Sin clientes. Añade el primero para empezar.',search_placeholder:'Buscar plantillas...',
+    field_business_name:'Nombre del Negocio',field_contact_name:'Nombre del Responsable',field_business_type:'Tipo de Negocio',
+    field_city:'Ciudad',field_date:'Fecha',field_problem1:'Problema 1',field_problem2:'Problema 2',field_problem3:'Problema 3',
+    field_better_service:'Servicio BETTER',field_better_value:'Valor BETTER (€)',field_best_value:'Valor BEST (€)',
+    field_proposal_lang:'Idioma propuesta',field_client_name:'Nombre',field_service:'Servicio entregado',
+    field_delivery_date:'Fecha de entrega',field_subscription:'Plan de suscripción',plan_none:'Ninguno',
+    proposal_form_title:'Generador de Propuestas',proposal_output_title:'Resultado',
+    proposal_placeholder:'Rellena el formulario y haz clic en Generar...',btn_delete:'Eliminar',
+    days_since:'días desde entrega',copy_link:'Copiar Enlace',open_link:'Abrir',
+    btn_preview:'👁 Preview',btn_open_in:'Abrir',btn_close:'Cerrar',
+    daily_title:'Foco del Día',daily_today:'Acciones de Hoy',daily_qdm:'Quick DM Generator',
+    daily_summary:'Resumen del Día',daily_no_actions:'No hay acciones urgentes hoy. ¡Mantén el ritmo! 💪',
+    field_handle:'Handle Instagram',field_segment:'Segmento',field_dm_lang:'Idioma DM',
+    btn_gen_dm:'Generar DM',dm_placeholder:'Rellena los campos y haz clic en Generar DM...',
+    stat_active:'Clientes activos',stat_next_renewal:'Próxima renovación',notif_title:'BBG · Acción Pendiente',
+    notif_ask:'BBG Operations Hub quiere enviar alertas de seguimiento. ¿Activar?'
+  },
+  RU:{
+    tab_templates:'Шаблоны',tab_scripts:'Скрипты',tab_proposals:'Предложения',tab_journey:'Путь',tab_knowledge:'База знаний',
+    btn_open_canva:'Открыть в Canva',btn_open_docs:'Открыть в Google Docs',btn_open_sheets:'Открыть в Google Sheets',
+    btn_copy:'Копировать',btn_generate:'Создать Предложение',btn_copy_all:'Копировать всё',btn_add_client:'+ Добавить клиента',
+    btn_view_msg:'Посмотреть сообщение',btn_mark_done:'Отметить выполненным',btn_export:'⬆ Экспорт',btn_import:'⬇ Импорт',
+    toast_copied:'Скопировано ✓',toast_saved:'Данные сохранены ✓',toast_client_added:'Клиент добавлен ✓',toast_imported:'Данные импортированы ✓',
+    cat_all:'Все',cat_sales:'Продажи',cat_delivery:'Доставка',cat_instagram:'Instagram',cat_management:'Управление',cat_branding:'Брендинг',
+    cat_sales_label:'ПРОДАЖИ',cat_delivery_label:'ДОСТАВКА',cat_management_label:'УПРАВЛЕНИЕ',
+    phase_0:'Недавняя доставка',phase_3:'🔔 ЧЕК-ИН ДЕНЬ 3',phase_wait1:'Ожидание ответа',
+    phase_7:'🔔 ЗАПРОС ОТЗЫВА',phase_wait2:'Ожидание отзыва',phase_14:'🔔 ПРЕДЛОЖЕНИЕ ПОДПИСКИ',
+    phase_wait3:'Ожидание решения',phase_21:'🔔 FOLLOW-UP ПОДПИСКИ',phase_followup:'В сопровождении',
+    phase_30:'🔔 ЗАПРОС РЕКОМЕНДАЦИИ',phase_done:'Цикл завершён ✓',
+    stat_clients:'Клиенты',stat_pending:'Ожидают',stat_done:'Готово',
+    journey_empty:'Нет клиентов. Добавь первого чтобы начать.',search_placeholder:'Поиск шаблонов...',
+    field_business_name:'Название бизнеса',field_contact_name:'Имя контакта',field_business_type:'Тип бизнеса',
+    field_city:'Город',field_date:'Дата',field_problem1:'Проблема 1',field_problem2:'Проблема 2',field_problem3:'Проблема 3',
+    field_better_service:'Сервис BETTER',field_better_value:'Стоимость BETTER (€)',field_best_value:'Стоимость BEST (€)',
+    field_proposal_lang:'Язык предложения',field_client_name:'Имя',field_service:'Оказанная услуга',
+    field_delivery_date:'Дата сдачи',field_subscription:'План подписки',plan_none:'Нет',
+    proposal_form_title:'Генератор предложений',proposal_output_title:'Результат',
+    proposal_placeholder:'Заполни форму и нажми Создать...',btn_delete:'Удалить',
+    days_since:'дней с доставки',copy_link:'Копировать ссылку',open_link:'Открыть',
+    btn_preview:'👁 Preview',btn_open_in:'Открыть',btn_close:'Закрыть',
+    daily_title:'Фокус дня',daily_today:'Действия на сегодня',daily_qdm:'Quick DM Generator',
+    daily_summary:'Итоги дня',daily_no_actions:'Срочных действий сегодня нет. Держи темп! 💪',
+    field_handle:'Instagram Handle',field_segment:'Сегмент',field_dm_lang:'Язык DM',
+    btn_gen_dm:'Создать DM',dm_placeholder:'Заполни поля и нажми Создать DM...',
+    stat_active:'Активных клиентов',stat_next_renewal:'Следующее продление',notif_title:'BBG · Ожидает действие',
+    notif_ask:'BBG Operations Hub хочет отправлять уведомления о follow-up. Активировать?'
+  }
+};
+
+// ─── TEMPLATE PREVIEW DATA ───────────────────────────────────────────────────
+const PREVIEW_DATA = {
+  T01:{ dims:'A4 · 6 páginas · PDF', when:'After: Discovery Call', pages:['Capa com nome do cliente e data','Diagnóstico com os 3 problemas identificados','Prova social: Pamela K e Dezso R resultados reais','Opções GOOD / BETTER / BEST com preços','O processo em 4 passos + timeline','CTA final e contactos BBG'] },
+  T02:{ dims:'A4 · 10 páginas · PDF', when:'After: Payment €47', pages:['Capa personalizada com logo do cliente','Índice das secções','Análise Instagram Bio e highlights','Análise conteúdo e consistência','Análise website e velocidade','Google Business Profile','Análise competitiva local','Top 5 problemas identificados e impacto','Plano de acção priorizado','CTA final com próximos passos'] },
+  T03:{ dims:'1080×1080px · 8 slides · PNG', when:'For: BBG Instagram content', pages:['Slide 1: Capa com tema dourado e logo BBG','Slides 2–7: Conteúdo alternado preto/bege com bullets dourados','Slide 8: CTA final com link e contacto'] },
+  T04:{ dims:'A4 · 4 páginas · PDF', when:'After: First 50% payment', pages:['Capa personalizada com nome do negócio','Resumo do projecto + timeline detalhada','Checklist de materiais a enviar ao BBG','Página de revisão e processo de aprovação'] },
+  T05:{ dims:'A4 · 2 páginas · PDF', when:'For: Portfolio and proposal page 3', pages:['Página 1: O Antes — problemas, métricas, situação inicial','Página 2: A Solução — o que foi feito + resultados numéricos'] },
+  T06:{ dims:'A4 · 1 página · PDF', when:'On: 1st of each month', pages:['Header com mês, ano e nome do cliente','Bloco Instagram: seguidores, alcance, impressões, interacções','Bloco Google: cliques, impressões, posição média','Resumo em 3 colunas: o que funcionou, o que melhorar, plano'] },
+  T07:{ dims:'1080×1920px · 1 slide · PNG', when:'For: BBG Instagram Stories', pages:['Fundo preto premium','Logo BBG centrado','Título em dourado Playfair Display','Corpo do texto em Poppins','Botão LINK NA BIO em destaque'] },
+  T08:{ dims:'1080×1080px · 1 imagem · PNG', when:'After: Project delivery', pages:['Divisão central com linha dourada','Lado esquerdo: ANTES com foto/estado inicial','Lado direito: DEPOIS com resultado final','Título bottom com nome do cliente'] },
+  T09:{ dims:'1080×1080px · 6 covers · PNG', when:'For: Instagram highlights setup', pages:['Cover Serviços — ícone ferramentas','Cover Portfólio — ícone galeria','Cover Resultados — ícone gráfico','Cover Processo — ícone passos','Cover Contacto — ícone telefone','Cover Sobre — ícone pessoa'] },
+  T10:{ dims:'1080×1080px · 1 imagem · PNG', when:'After: Receiving client testimonial', pages:['Aspas decorativas em dourado','Citação em Playfair Display branco','Foto circular do cliente','Badge com resultado (ex: +40% contactos)'] },
+  T11:{ dims:'A4 · 1 página · PDF / PNG', when:'For: Client branding delivery', pages:['Grid de 6 serviços com ícone e preço','Header com logo do cliente','Footer com contactos e redes sociais'] },
+  T13:{ dims:'1080×1080px · 9 posts · PNG', when:'For: Client Instagram feed', pages:['Post Serviço principal','Post Citação / Quote','Post Resultado / Case','Post Antes-Depois','Post Dica educativa','Post Foto de ambiente','Post Promoção especial','Post Bastidores','Post CTA reservas'] },
+  T14:{ dims:'1080×1080px · 1 imagem · PNG', when:'For: Client promo posts', pages:['Tag de oferta em destaque','Desconto ou benefício em grande','Botão RESERVA JÁ ou LINK BIO','Prazo ou urgência implícita'] },
+  T15:{ dims:'1080×1920px · 1 story · PNG', when:'For: Client transformation stories', pages:['Metade superior: ANTES com foto inicial','Linha divisória dourada central','Metade inferior: DEPOIS com resultado','Badge BBG discreto no canto'] },
+  T16:{ dims:'Google Sheets · Mensal', when:'On: 1st of each month (client approval)', pages:['Calendário completo do mês com slots diários','Código de cores: Educativo / Promoção / Resultado / Bastidores','Linha de totais por tipo de conteúdo','Coluna de status: Planeado / Criado / Publicado'] },
+  T17:{ dims:'Google Docs · 7 secções', when:'During: Client onboarding', pages:['Identidade da marca (missão, visão, valores)','Público-alvo (perfil detalhado)','Tom de comunicação e voz','Referências visuais e moodboard','Análise competitiva','Objectivos de curto e longo prazo','Lista de materiais existentes e recursos'] },
+  T18:{ dims:'A4 · 1 página · PDF', when:'After: Each payment received', pages:['Header BBG com dados de facturação','Dados da empresa e do cliente','Tabela de serviços com descrição e valor','Subtotal, IVA e total','Formas de pagamento aceites'] },
+  T19:{ dims:'Google Docs · Instruções Notion', when:'For: Each new client in CRM', pages:['Propriedades do projecto (datas, estado, plano)','Checklist Pré-produção','Checklist Produção','Checklist Revisão e aprovação','Checklist Entrega final','Notas e links do projecto'] },
+  T20:{ dims:'A4 · 1 página · PDF', when:'On: Day 7 after delivery', pages:['3 métricas da primeira semana pós-lançamento','Narrativa dos resultados e progresso','Proposta de subscrição integrada no relatório'] },
+  T21:{ dims:'A4 · 1 página · PDF', when:'On: Day 14 after delivery', pages:['3 planos: VISIBILITY / GROWTH / AUTHORITY','Plano GROWTH destacado como recomendado','Preços mensais e o que está incluído em cada','CTA para assinar e próximos passos'] },
+  T22:{ dims:'A4 · 3 páginas · PDF', when:'When: Client signs subscription', pages:['Capa com plano escolhido e logo do cliente','Timeline e entregáveis do primeiro mês','Checklist de acessos necessários (Instagram, website, Google)'] },
+  T23:{ dims:'1080×1080px · 1 imagem · PNG', when:'For: BBG behind-the-scenes posts', pages:['Tag BASTIDORES BBG no canto superior','Placeholder para foto/screenshot do processo','Área de descrição com contexto','Footer com logo e handle BBG'] },
+  LOGO:{ dims:'Canva · Logo oficial BBG', when:'For: All BBG materials', pages:['Logo texto Beauty Boost Global','Monograma BB em dourado','Versão preta e versão branca disponíveis','Ficheiro editável e exportável em PNG / SVG'] },
+  HEX:{ dims:'Canva · Referência de cores', when:'Use: Whenever you need exact BBG colours', pages:['#000000 — Preto base BBG','#C5A059 — Dourado principal BBG','#FFFFFF — Branco','#F5F5F5 — Bege claro','#333333 — Cinza escuro'] }
+};
+
+// ─── TEMPLATES DATA ──────────────────────────────────────────────────────────
+const TEMPLATES = [
+  {id:'T01',name:{PT:'BBG Proposta',EN:'BBG Proposal',ES:'BBG Propuesta',RU:'BBG Предложение'},cat:'sales',type:'CANVA',url:'https://www.canva.com/design/DAHE9I4twgY/OTX8-OY7GCuvZ-8bpIh5OA/edit'},
+  {id:'T02',name:{PT:'Beauty Audit PDF',EN:'Beauty Audit PDF',ES:'Beauty Audit PDF',RU:'Beauty Audit PDF'},cat:'sales',type:'CANVA',url:'https://www.canva.com/design/DAHE-GsQmUs/hL5SvdDvusy6gRsUTPdxEQ/edit'},
+  {id:'T03',name:{PT:'Carrossel Instagram',EN:'Instagram Carousel',ES:'Carrusel Instagram',RU:'Карусель Instagram'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE-ZvtL1A/Zk6ucOdy3ALLrfoSpCEM1w/edit'},
+  {id:'T04',name:{PT:'Welcome Kit',EN:'Welcome Kit',ES:'Welcome Kit',RU:'Welcome Kit'},cat:'delivery',type:'CANVA',url:'https://www.canva.com/design/DAHE-R-KUWs/bhGhYUi_IBirVUnmqUXTmQ/edit'},
+  {id:'T05',name:{PT:'Case Study',EN:'Case Study',ES:'Case Study',RU:'Case Study'},cat:'sales',type:'CANVA',url:'https://www.canva.com/design/DAHE-veUoW4/m7w8RcDPyWznJGt7Wq0Jvg/edit'},
+  {id:'T06',name:{PT:'Relatório Mensal',EN:'Monthly Report',ES:'Informe Mensual',RU:'Ежемесячный отчёт'},cat:'delivery',type:'CANVA',url:'https://www.canva.com/design/DAHE-iva8Xk/My6eA7_39LR8k31gaekxFw/edit'},
+  {id:'T07',name:{PT:'Story CTA',EN:'Story CTA',ES:'Story CTA',RU:'Story CTA'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE-3f6ta0/AKy22v1Tn9XyxfDny31khw/edit'},
+  {id:'T08',name:{PT:'Antes/Depois',EN:'Before/After',ES:'Antes/Después',RU:'До/После'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_G78ZN8/ZjY2ehDZ8zqpcUeU395Ifg/edit'},
+  {id:'T09',name:{PT:'Highlight Covers',EN:'Highlight Covers',ES:'Highlight Covers',RU:'Highlight Covers'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_PmS8kg/X3dMMm2tdT-jgBcMu4spZA/edit'},
+  {id:'T10',name:{PT:'Testemunho',EN:'Testimonial',ES:'Testimonio',RU:'Отзыв'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_A4Y-Wg/nmQqUkl42ZHROJvEJ1ruSw/edit'},
+  {id:'T11',name:{PT:'Menu de Serviços',EN:'Services Menu',ES:'Menú de Servicios',RU:'Меню услуг'},cat:'delivery',type:'CANVA',url:'https://www.canva.com/design/DAHE_Pyve-U/mrtzKh-LQ3wNWO9qFlyV3A/edit'},
+  {id:'T13',name:{PT:'Feed Instagram 9 Posts',EN:'Instagram Feed 9 Posts',ES:'Feed Instagram 9 Posts',RU:'Instagram лента 9 постов'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_YAMcN4/ngKhhZT_IKyPQ9i7d7xCJQ/edit'},
+  {id:'T14',name:{PT:'Post Promoção',EN:'Promo Post',ES:'Post Promoción',RU:'Промо пост'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_bMn-6c/-uNDVZUvCcWEoLUPoxaGLg/edit'},
+  {id:'T15',name:{PT:'Story Before/After Cliente',EN:'Client Story Before/After',ES:'Story Cliente Antes/Después',RU:'История клиента До/После'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHE_ZN8wd8/WH7dvYA3VIckBXoDMBRA_g/edit'},
+  {id:'T16',name:{PT:'Calendário Editorial',EN:'Editorial Calendar',ES:'Calendario Editorial',RU:'Редакционный календарь'},cat:'management',type:'GSHEETS',url:'https://docs.google.com/spreadsheets/d/1i1-b8m0hLBR2VI7tUyVmoRc4qIOAOAVUzDHA9FfrMhg/edit'},
+  {id:'T17',name:{PT:'Briefing de Marca',EN:'Brand Brief',ES:'Brief de Marca',RU:'Бриф бренда'},cat:'management',type:'GDOCS',url:'https://docs.google.com/document/d/1X-ctQj8ZeJpKfSbe9evLDYCzrtrsVt_6-VRnovJYhb0/edit'},
+  {id:'T18',name:{PT:'Factura BBG',EN:'Invoice BBG',ES:'Factura BBG',RU:'Счёт BBG'},cat:'sales',type:'CANVA',url:'https://www.canva.com/design/DAHFDvhtS_8/6vFtNLIRW9aPqXgezDwAbA/edit'},
+  {id:'T19',name:{PT:'Página Projecto Notion',EN:'Notion Project Page',ES:'Página Proyecto Notion',RU:'Страница проекта Notion'},cat:'management',type:'GDOCS',url:'https://docs.google.com/document/d/1Rs60JzCTuYadtI-6H8n6v7Mvuu272sxWUZfTLojebjk/edit'},
+  {id:'T20',name:{PT:'Relatório Pós-Venda Dia 7',EN:'Post-Sale Day 7 Report',ES:'Informe Post-Venta Día 7',RU:'Отчёт день 7'},cat:'delivery',type:'CANVA',url:'https://www.canva.com/design/DAHFDlcMH-M/GFML3KPQNLdia8LZqFFM2g/edit'},
+  {id:'T21',name:{PT:'Proposta Subscrição',EN:'Subscription Proposal',ES:'Propuesta Suscripción',RU:'Предложение подписки'},cat:'sales',type:'CANVA',url:'https://www.canva.com/design/DAHFDiUDGY8/vu_8GQRgHd9B7ZzHKbSYoA/edit'},
+  {id:'T22',name:{PT:'Welcome Kit Subscrição',EN:'Subscription Welcome Kit',ES:'Welcome Kit Suscripción',RU:'Кит подписки'},cat:'delivery',type:'CANVA',url:'https://www.canva.com/design/DAHFD_evnxo/3ujcawuVjRclr6oN6jbY2g/edit'},
+  {id:'T23',name:{PT:'Post Bastidores BBG',EN:'Behind the Scenes Post',ES:'Post Bastidores',RU:'За кулисами'},cat:'instagram',type:'CANVA',url:'https://www.canva.com/design/DAHFD0NNIDo/gg_ILDZjoNChs3FAXZEwaQ/edit'},
+  {id:'LOGO',name:{PT:'Template Logo BBG',EN:'BBG Logo Template',ES:'Template Logo BBG',RU:'Шаблон логотипа BBG'},cat:'branding',type:'CANVA',url:'https://www.canva.com/design/DAHEORdcqAA/99IxxF_-P4ajgpwlUxFZkw/edit'},
+  {id:'HEX',name:{PT:'BBG Hex Reference',EN:'BBG Color Reference',ES:'Referencia de Colores BBG',RU:'Цвета BBG'},cat:'branding',type:'CANVA',url:'https://www.canva.com/design/DAHEEGldYco/Y83STckIPCpnz0E8bn_9mA/edit'}
+];
+
+// ─── SCRIPTS DATA ─────────────────────────────────────────────────────────────
+const SCRIPTS_DATA = [
+  {
+    id:'cat1', title:{PT:'DMs de Abordagem',EN:'Outreach DMs',ES:'DMs de Contacto',RU:'Сообщения для контакта'},
+    scripts:[
+      {id:1,title:'PMU Artist (PT)',lang:'PT',body:'Olá [NOME] 👋 Vi o teu perfil e o teu trabalho em PMU é incrível — os resultados falam por si. Reparei que não tens website e que quando pesquiso PMU [CIDADE] no Google o teu nome não aparece. Trabalho exclusivamente com profissionais da beleza e já fizemos isto para a Pamela K em Alicante — em 3 semanas teve +40% de contactos. Queres que te envie uma análise gratuita do teu perfil?'},
+      {id:2,title:'PMU Artist (EN)',lang:'EN',body:"Hi [NAME] 👋 I came across your profile and your PMU work is seriously impressive — the results speak for themselves. I noticed you don't have a website and when I search PMU [CITY] on Google your name doesn't come up. I work exclusively with beauty professionals and recently did this for a PMU artist in Alicante — she got +40% more booking enquiries in 3 weeks. Would you like me to send you a free analysis of your profile?"},
+      {id:3,title:'PMU Artist (ES)',lang:'ES',body:'Hola [NOMBRE] 👋 Vi tu perfil y tu trabajo en PMU es increíble — los resultados hablan por sí solos. Noté que no tienes web y que cuando busco PMU [CIUDAD] en Google tu nombre no aparece. Trabajo exclusivamente con profesionales de la belleza y ya hicimos esto para Pamela K en Alicante — en 3 semanas tuvo +40% de contactos. ¿Quieres que te envíe un análisis gratuito de tu perfil?'},
+      {id:4,title:'PMU Artist (RU)',lang:'RU',body:'Привет [ИМЯ] 👋 Видел твой профиль — работа по ПМУ невероятная, результаты говорят сами за себя. Заметил, что у тебя нет сайта и когда ищу ПМУ [ГОРОД] в Google твоё имя не появляется. Работаю исключительно с бьюти-профессионалами и уже делал это для мастера ПМУ в Аликанте — за 3 недели +40% новых обращений. Хочешь пришлю бесплатный анализ твоего профиля?'},
+      {id:5,title:'Cabeleireiro (PT)',lang:'PT',body:'Olá [NOME] 👋 Vi o teu salão no Instagram — ótimo trabalho. Reparei que o teu último post foi há 3 semanas e que não tens website. Novos residentes em Alicante que pesquisam cabeleireiro no Google não te encontram. Trabalho só com salões e profissionais da beleza. Posso enviar-te uma análise gratuita do que está a falhar?'},
+      {id:6,title:'Hairstylist (EN)',lang:'EN',body:"Hi [NAME] 👋 Came across your salon on Instagram — great work. I noticed your last post was 3 weeks ago and you don't have a website. New residents in Alicante searching for a hairstylist on Google can't find you. I work exclusively with salons and beauty professionals. Can I send you a free analysis of what's missing?"},
+      {id:7,title:'Peluquero (ES)',lang:'ES',body:'Hola [NOMBRE] 👋 Vi tu salón en Instagram — muy buen trabajo. Noté que tu última publicación fue hace 3 semanas y que no tienes web. Nuevos residentes en Alicante que buscan peluquería en Google no te encuentran. Trabajo solo con salones y profesionales de la belleza. ¿Puedo enviarte un análisis gratuito de lo que está fallando?'},
+      {id:8,title:'Парикмахер (RU)',lang:'RU',body:'Привет [ИМЯ] 👋 Видел твой салон в Instagram — отличная работа. Заметил, что последний пост был 3 недели назад и нет сайта. Новые жители Аликанте, которые ищут парикмахера в Google, тебя не находят. Работаю только с салонами и бьюти-профессионалами. Могу прислать бесплатный анализ того, что не работает?'},
+      {id:9,title:'Nail Artist (PT)',lang:'PT',body:'Olá [NOME] 👋 Os teus designs são incríveis — vejo que é trabalho de alta qualidade. Reparei que não tens website e que a tua bio não tem preços nem localização. Isso faz com que as clientes que chegam pelo Google não consigam encontrar-te nem saber o que cobras. Trabalho exclusivamente com profissionais da beleza. Queres que te envie uma análise gratuita?'},
+      {id:10,title:'Nail Artist (EN)',lang:'EN',body:"Hi [NAME] 👋 Your nail designs are stunning — clearly high quality work. I noticed you don't have a website and your bio doesn't have prices or location. This means clients searching on Google can't find you or know what you charge. I work exclusively with beauty professionals. Would you like a free analysis?"},
+      {id:11,title:'Nail Artist (ES)',lang:'ES',body:'Hola [NOMBRE] 👋 Tus diseños son increíbles — veo que es trabajo de alta calidad. Noté que no tienes web y que tu bio no tiene precios ni ubicación. Eso hace que las clientas que llegan por Google no puedan encontrarte ni saber cuánto cobras. Trabajo exclusivamente con profesionales de la belleza. ¿Quieres que te envíe un análisis gratuito?'},
+      {id:12,title:'Nail Artist (RU)',lang:'RU',body:'Привет [ИМЯ] 👋 Твои дизайны ногтей невероятны — явно высококачественная работа. Заметил, что нет сайта и в био нет цен и местоположения. Клиенты из Google не могут тебя найти и не знают сколько ты берёшь. Работаю исключительно с бьюти-профессионалами. Хочешь пришлю бесплатный анализ?'},
+      {id:13,title:'Educador (PT)',lang:'PT',body:'Olá [NOME] 👋 Vi os teus cursos e a tua comunidade é muito forte. Reparei que ainda vendes os cursos principalmente pelos Stories do Instagram. Isso significa que quando o algoritmo muda, as tuas inscrições também mudam. Trabalho com educadores de beleza para construir sistemas de venda que não dependem do algoritmo. Queres que te mostre como?'},
+      {id:14,title:'Educator (EN)',lang:'EN',body:"Hi [NAME] 👋 I checked out your courses and your community is really strong. I noticed you still sell mainly through Instagram Stories. That means when the algorithm changes, your enrolments change too. I work with beauty educators to build sales systems that don't depend on the algorithm. Would you like me to show you how?"},
+      {id:15,title:'Educador (ES)',lang:'ES',body:'Hola [NOMBRE] 👋 Vi tus cursos y tu comunidad es muy fuerte. Noté que todavía vendes los cursos principalmente por Stories de Instagram. Eso significa que cuando el algoritmo cambia, tus inscripciones también cambian. Trabajo con educadores de belleza para construir sistemas de venta que no dependan del algoritmo. ¿Quieres que te muestre cómo?'},
+      {id:16,title:'Преподаватель (RU)',lang:'RU',body:'Привет [ИМЯ] 👋 Посмотрел твои курсы — сообщество очень сильное. Заметил, что всё ещё продаёшь в основном через Stories Instagram. Это значит, что когда алгоритм меняется — продажи тоже. Работаю с преподавателями бьюти для построения систем продаж без зависимости от алгоритма. Показать как?'}
+    ]
+  },
+  {
+    id:'cat2', title:{PT:'Follow-up',EN:'Follow-up',ES:'Follow-up',RU:'Follow-up'},
+    scripts:[
+      {id:17,title:'Follow-up Dia 3 (PT)',lang:'PT',body:'Olá [NOME], escrevi-te há uns dias sobre a tua presença digital. Por se a minha mensagem se perdeu 😊 Sem qualquer compromisso — mas se tiveres curiosidade, estou aqui.'},
+      {id:18,title:'Follow-up Day 3 (EN)',lang:'EN',body:"Hey [NAME], I reached out a few days ago about your digital presence. Just in case my message got lost 😊 Zero commitment — but if you're curious, I'm here."},
+      {id:19,title:'Follow-up Día 3 (ES)',lang:'ES',body:'Hola [NOMBRE], te escribí hace unos días sobre tu presencia digital. Por si mi mensaje se perdió 😊 Sin ningún compromiso — pero si tienes curiosidad, aquí estoy.'},
+      {id:20,title:'Follow-up День 3 (RU)',lang:'RU',body:'Привет [ИМЯ], писал несколько дней назад о твоём цифровом присутствии. На случай если сообщение потерялось 😊 Никаких обязательств — но если интересно, я здесь.'},
+      {id:21,title:'Follow-up Dia 7 (PT)',lang:'PT',body:'Olá [NOME], última mensagem da minha parte, prometo 😄 Se algum dia quiseres falar sobre como conseguir mais clientes online, cá estarei. Boa sorte com tudo!'},
+      {id:22,title:'Follow-up Day 7 (EN)',lang:'EN',body:"Hey [NAME], last message from me, I promise 😄 If you ever want to talk about getting more clients online, I'll be here. Best of luck with everything!"},
+      {id:23,title:'Follow-up Día 7 (ES)',lang:'ES',body:'Hola [NOMBRE], último mensaje de mi parte, lo prometo 😄 Si algún día quieres hablar de cómo conseguir más clientes online, aquí estaré. ¡Mucha suerte con todo!'},
+      {id:24,title:'Follow-up День 7 (RU)',lang:'RU',body:'Привет [ИМЯ], последнее сообщение от меня, обещаю 😄 Если когда-нибудь захочешь поговорить о том, как получать больше клиентов онлайн — я здесь. Удачи!'}
+    ]
+  },
+  {
+    id:'cat3', title:{PT:'Cold Call',EN:'Cold Call',ES:'Cold Call',RU:'Cold Call'},
+    scripts:[
+      {id:25,title:'Abertura (PT)',lang:'PT',body:'Olá [NOME], bom dia. O meu nome é Bogdan, da Beauty Boost Global. Tenho uma má notícia e uma boa notícia para ti. Por qual queres começar?'},
+      {id:26,title:'Opening (EN)',lang:'EN',body:'Hi [NAME], good morning. My name is Bogdan from Beauty Boost Global. I have a bad news and a good news for you. Which one do you want to start with?'},
+      {id:27,title:'Apertura (ES)',lang:'ES',body:'Hola [NOMBRE], buenos días. Me llamo Bogdan, de Beauty Boost Global. Tengo una mala noticia y una buena noticia para ti. ¿Por cuál quieres empezar?'},
+      {id:28,title:'Открытие (RU)',lang:'RU',body:'Привет [ИМЯ], доброе утро. Меня зовут Богдан, из Beauty Boost Global. У меня есть плохая новость и хорошая новость для тебя. С какой начнём?'},
+      {id:29,title:'Após Má Notícia (PT)',lang:'PT',body:'A má notícia é que isto é uma cold call. Sei que não estavas à espera. Mas prometo que vou ser rápido. A boa notícia é que analisei o teu perfil @[HANDLE] e identifiquei [PROBLEMA ESPECÍFICO]. Está a custar-te clientes todos os dias. E a melhor notícia? Vou fazer-te uma análise completa do teu negócio digital — Instagram, Google, presença online — completamente de graça. Envio-te o relatório em 48 horas. Se achares útil e quiseres avançar, falamos. Se não gostares, não volto a chatear. Combinado?'},
+      {id:30,title:'After Bad News (EN)',lang:'EN',body:"The bad news is this is a cold call. I know you weren't expecting it. But I promise I'll be quick. The good news is I analysed your profile @[HANDLE] and identified [SPECIFIC PROBLEM]. It's costing you clients every day. And the best news? I'm going to do a complete analysis of your digital business — Instagram, Google, online presence — completely free. I'll send you the report in 48 hours. If you find it useful and want to move forward, we talk. If not, I won't bother you again. Deal?"},
+      {id:31,title:'Tras Mala Noticia (ES)',lang:'ES',body:'La mala noticia es que esto es una llamada en frío. Sé que no lo esperabas. Pero te prometo que seré breve. La buena noticia es que he analizado tu perfil @[HANDLE] y he identificado [PROBLEMA ESPECÍFICO]. Te está costando clientes cada día. Y la mejor noticia: voy a hacerte un análisis completo de tu negocio digital — gratis. Te envío el informe en 48 horas. Si te parece útil y quieres avanzar, hablamos. Si no, no vuelvo a molestarte. ¿Trato?'},
+      {id:32,title:'После плохой новости (RU)',lang:'RU',body:'Плохая новость — это холодный звонок. Знаю, не ожидал/а. Но обещаю быть кратким. Хорошая новость — я изучил твой профиль @[HANDLE] и выявил [КОНКРЕТНАЯ ПРОБЛЕМА]. Это стоит тебе клиентов каждый день. И лучшая новость: сделаю полный анализ твоего цифрового бизнеса — Instagram, Google, онлайн-присутствие — совершенно бесплатно. Пришлю отчёт за 48 часов. Если найдёшь полезным и захочешь двигаться дальше — поговорим. Нет — больше не побеспокою. Договорились?'}
+    ]
+  },
+  {
+    id:'cat4', title:{PT:'Mensagens Operacionais',EN:'Operational Messages',ES:'Mensajes Operacionales',RU:'Операционные сообщения'},
+    scripts:[
+      {id:33,title:'Welcome Kit (PT)',lang:'PT',body:'Olá [NOME] 🎉 Bem-vindo/a à família BBG! Aqui está o teu Welcome Kit com tudo o que precisas de saber sobre o nosso projecto. O próximo passo é teu — precisamos dos materiais da checklist para começarmos. Qualquer dúvida, estou aqui 😊'},
+      {id:34,title:'Welcome Kit (EN)',lang:'EN',body:"Hi [NAME] 🎉 Welcome to the BBG family! Here is your Welcome Kit with everything you need to know about our project. The next step is yours — we need the materials from the checklist to get started. Any questions, I'm here 😊"},
+      {id:35,title:'Welcome Kit (ES)',lang:'ES',body:'Hola [NOMBRE] 🎉 ¡Bienvenido/a a la familia BBG! Aquí está tu Welcome Kit con todo lo que necesitas saber sobre nuestro proyecto. El próximo paso es tuyo — necesitamos los materiales del checklist para empezar. Cualquier duda, aquí estoy 😊'},
+      {id:36,title:'Welcome Kit (RU)',lang:'RU',body:'Привет [ИМЯ] 🎉 Добро пожаловать в семью BBG! Вот твой Welcome Kit со всем, что тебе нужно знать о нашем проекте. Следующий шаг за тобой — нам нужны материалы из чеклиста чтобы начать. Любые вопросы — я здесь 😊'},
+      {id:37,title:'Entrega Final (PT)',lang:'PT',body:'Olá [NOME] 🎉 O teu projecto está 100% concluído e lançado! Aqui está o link final: [LINK]. O segundo pagamento de €[VALOR] será processado hoje via Stripe. Nos próximos 30 dias estarei disponível para qualquer dúvida. Foi um prazer trabalhar contigo 😊'},
+      {id:38,title:'Final Delivery (EN)',lang:'EN',body:"Hi [NAME] 🎉 Your project is 100% complete and live! Here is the final link: [LINK]. The second payment of €[VALUE] will be processed today via Stripe. For the next 30 days I'll be available for any questions. It was a pleasure working with you 😊"},
+      {id:39,title:'Entrega Final (ES)',lang:'ES',body:'Hola [NOMBRE] 🎉 ¡Tu proyecto está 100% terminado y lanzado! Aquí está el link final: [LINK]. El segundo pago de €[VALOR] se procesará hoy vía Stripe. En los próximos 30 días estaré disponible para cualquier duda. ¡Ha sido un placer trabajar contigo 😊'},
+      {id:40,title:'Финальная доставка (RU)',lang:'RU',body:'Привет [ИМЯ] 🎉 Твой проект на 100% завершён и запущен! Вот финальная ссылка: [ССЫЛКА]. Второй платёж €[СУММА] будет обработан сегодня через Stripe. В течение следующих 30 дней буду доступен для любых вопросов. Было удовольствием работать с тобой 😊'},
+      {id:41,title:'Check-in Dia 3 (PT)',lang:'PT',body:'Olá [NOME] 😊 Já passaram 3 dias desde o lançamento — como está a correr? Estás a receber mais contactos? Alguma dúvida sobre o que foi entregue?'},
+      {id:42,title:'Day 3 Check-in (EN)',lang:'EN',body:"Hi [NAME] 😊 It's been 3 days since the launch — how is it going? Are you getting more enquiries? Any questions about what was delivered?"},
+      {id:43,title:'Check-in Día 3 (ES)',lang:'ES',body:'Hola [NOMBRE] 😊 Ya han pasado 3 días desde el lanzamiento — ¿cómo está yendo? ¿Estás recibiendo más contactos? ¿Alguna duda sobre lo entregado?'},
+      {id:44,title:'Чек-ин День 3 (RU)',lang:'RU',body:'Привет [ИМЯ] 😊 Прошло 3 дня с запуска — как дела? Получаешь больше обращений? Есть вопросы по тому, что было сдано?'},
+      {id:45,title:'Testemunho Dia 7 (PT)',lang:'PT',body:'Olá [NOME], fico contente que esteja a correr bem! Pedia-te um pequeno favor — podes escrever 2-3 frases sobre a tua experiência a trabalhar com a BBG? Uso para o website e Instagram. Pode ser assim mesmo por WhatsApp, sem formalidades 😊'},
+      {id:46,title:'Testimonial Day 7 (EN)',lang:'EN',body:"Hi [NAME], glad to hear it's going well! Could I ask a small favour — could you write 2-3 sentences about your experience working with BBG? I use it for the website and Instagram. It can be right here on WhatsApp, no formalities 😊"},
+      {id:47,title:'Testimonio Día 7 (ES)',lang:'ES',body:'Hola [NOMBRE], ¡me alegra que esté yendo bien! Te pediría un pequeño favor — ¿puedes escribir 2-3 frases sobre tu experiencia trabajando con BBG? Lo uso para la web e Instagram. Puede ser así mismo por WhatsApp, sin formalidades 😊'},
+      {id:48,title:'Отзыв День 7 (RU)',lang:'RU',body:'Привет [ИМЯ], рад/а что всё идёт хорошо! Могу попросить небольшое одолжение — не мог/ла бы написать 2-3 предложения о твоём опыте работы с BBG? Использую для сайта и Instagram. Можно прямо здесь в WhatsApp, без формальностей 😊'},
+      {id:49,title:'Subscrição Dia 14 (PT)',lang:'PT',body:'Olá [NOME], já passaram 2 semanas desde o lançamento. Como estão a vir os resultados? Queria falar contigo sobre o próximo passo — agora que tens a base digital construída, o que faz sentido é manter tudo activo e a crescer. Tenho um plano mensal específico para onde estás agora. Posso enviar os detalhes?'},
+      {id:50,title:'Subscription Day 14 (EN)',lang:'EN',body:"Hi [NAME], it's been 2 weeks since the launch. How are the results coming along? I wanted to talk to you about the next step — now that you have the digital foundation built, what makes sense is keeping everything active and growing. I have a specific monthly plan for where you are now. Can I send you the details?"},
+      {id:51,title:'Suscripción Día 14 (ES)',lang:'ES',body:'Hola [NOMBRE], ya han pasado 2 semanas desde el lanzamiento. ¿Cómo están yendo los resultados? Quería hablarte del próximo paso — ahora que tienes la base digital construida, lo que tiene sentido es mantener todo activo y creciendo. Tengo un plan mensual específico para donde estás ahora. ¿Puedo enviarte los detalles?'},
+      {id:52,title:'Подписка День 14 (RU)',lang:'RU',body:'Привет [ИМЯ], прошло 2 недели с запуска. Как идут результаты? Хотел/а поговорить о следующем шаге — теперь что цифровая база построена, имеет смысл поддерживать всё активным и растущим. У меня есть специальный ежемесячный план для твоего текущего уровня. Могу прислать детали?'},
+      {id:53,title:'Referência Dia 30 (PT)',lang:'PT',body:'Olá [NOME], já um mês desde o lançamento 🎉 Adoro acompanhar o teu crescimento. Tenho um pedido — conheces outras profissionais da beleza que precisem de melhorar a sua presença digital? Se me apresentares alguém que feche um projecto, ofereço-te 1 mês do plano mensal gratuitamente.'},
+      {id:54,title:'Referral Day 30 (EN)',lang:'EN',body:"Hi [NAME], already one month since the launch 🎉 I love following your growth. I have a request — do you know other beauty professionals who need to improve their digital presence? If you introduce me to someone who closes a project, I'll give you 1 month of the monthly plan for free."},
+      {id:55,title:'Referencia Día 30 (ES)',lang:'ES',body:'Hola [NOMBRE], ¡ya un mes desde el lanzamiento 🎉 Me encanta acompañar tu crecimiento. Tengo un pedido — ¿conoces otras profesionales de la belleza que necesiten mejorar su presencia digital? Si me presentas a alguien que cierre un proyecto, te ofrezco 1 mes del plan mensual gratis.'},
+      {id:56,title:'Рекомендация День 30 (RU)',lang:'RU',body:'Привет [ИМЯ], уже месяц с запуска 🎉 Нравится следить за твоим ростом. У меня просьба — знаешь других бьюти-профессионалов, которым нужно улучшить цифровое присутствие? Если познакомишь кого-то кто закроет проект — дарю тебе 1 месяц ежемесячного плана бесплатно.'}
+    ]
+  },
+  {
+    id:'cat5', title:{PT:'Objecções',EN:'Objections',ES:'Objeciones',RU:'Возражения'},
+    scripts:[
+      {id:101,title:'No time — PT',lang:'PT',body:'Entendo. Não preciso de mais nada de ti agora — posso enviar-te o audit por WhatsApp ainda hoje e podes ver quando tiveres 5 minutos. Funciona?'},
+      {id:102,title:'No time — EN',lang:'EN',body:"I understand. I don't need anything from you right now — I can send you the audit on WhatsApp today and you can check it when you have 5 minutes. Works?"},
+      {id:103,title:'No time — ES',lang:'ES',body:'Entiendo. No necesito nada de ti ahora — te puedo enviar el audit por WhatsApp hoy mismo y lo ves cuando tengas 5 minutos. ¿Te va bien?'},
+      {id:104,title:'No time — RU',lang:'RU',body:'Понимаю. Мне ничего от тебя сейчас не нужно — могу прислать аудит в WhatsApp сегодня и посмотришь когда будет 5 минут. Подходит?'},
+      {id:105,title:'Already have agency — PT',lang:'PT',body:'Excelente. Não quero substituir quem já está a fazer um bom trabalho. Mas posso enviar-te a análise de qualquer forma? Se confirmar que tudo está bem, óptimo. Se identificar algo que está a falhar, pelo menos tens a informação. De graça, sem compromisso.'},
+      {id:106,title:'Already have agency — EN',lang:'EN',body:"Excellent. I don't want to replace whoever is already doing good work. But can I send you the analysis anyway? If it confirms everything is fine, great. If it identifies something that's failing, at least you have the information. Free, no commitment."},
+      {id:107,title:'Already have agency — ES',lang:'ES',body:'Excelente. No quiero reemplazar a quien ya está haciendo buen trabajo. Pero, ¿te puedo enviar el análisis de todas formas? Si confirma que todo está bien, genial. Si identifica algo que está fallando, al menos tienes la información. Gratis, sin compromiso.'},
+      {id:108,title:'Already have agency — RU',lang:'RU',body:'Отлично. Не хочу заменять того кто уже делает хорошую работу. Но могу всё равно прислать анализ? Если подтвердит что всё хорошо — отлично. Если выявит что-то не работающее — у тебя будет информация. Бесплатно, без обязательств.'},
+      {id:109,title:'No budget — PT',lang:'PT',body:'Entendo. É por isso que o primeiro passo é gratuito — zero investimento. Se o audit mostrar que há problemas críticos a resolver e decidires avançar, encontramos um modelo que funcione para o teu momento. Começamos pelo gratuito. Combinado?'},
+      {id:110,title:'No budget — EN',lang:'EN',body:"I understand. That's exactly why the first step is free — zero investment. If the audit shows critical problems to solve and you decide to move forward, we'll find a model that works for your situation. We start with the free one. Deal?"},
+      {id:111,title:'No budget — ES',lang:'ES',body:'Entiendo. Por eso el primer paso es gratuito — cero inversión. Si el audit muestra que hay problemas críticos a resolver y decides avanzar, encontramos un modelo que funcione para tu momento. Empezamos por lo gratuito. ¿Trato?'},
+      {id:112,title:'No budget — RU',lang:'RU',body:'Понимаю. Именно поэтому первый шаг бесплатный — ноль вложений. Если аудит покажет критические проблемы и ты решишь двигаться дальше — найдём модель которая подойдёт. Начнём с бесплатного. Договорились?'},
+      {id:113,title:'Too expensive — PT',lang:'PT',body:'Entendo. Por isso temos três opções — a entrada pelo Beauty Audit a €47 dá-te um diagnóstico completo e um plano de acção. Muitos clientes começam por aí e decidem o próximo passo depois de verem o valor. Faz sentido para ti?'},
+      {id:114,title:'Too expensive — EN',lang:'EN',body:"I understand. That's why we have three options — starting with the Beauty Audit at €47 gives you a complete diagnosis and action plan. Many clients start there and decide the next step after seeing the value. Does that make sense for you?"},
+      {id:115,title:'Too expensive — ES',lang:'ES',body:'Entiendo. Por eso tenemos tres opciones — la entrada con el Beauty Audit a €47 te da un diagnóstico completo y un plan de acción. Muchos clientes empiezan por ahí y deciden el siguiente paso después de ver el valor. ¿Tiene sentido para ti?'},
+      {id:116,title:'Too expensive — RU',lang:'RU',body:'Понимаю. Именно поэтому у нас три варианта — вход через Beauty Audit за €47 даёт полную диагностику и план действий. Многие клиенты начинают там и решают следующий шаг после того как увидят ценность. Подходит?'}
+    ]
+  }
+];
+
+// Build script ID lookup
+const SCRIPT_LOOKUP = {};
+SCRIPTS_DATA.forEach(cat => (cat.scripts||[]).forEach(s => { SCRIPT_LOOKUP[s.id] = s; }));
+
+// ─── KNOWLEDGE BASE ───────────────────────────────────────────────────────────
+const KNOWLEDGE = [
+  {id:'pastor',title:{PT:'Framework PASTOR',EN:'PASTOR Framework',ES:'Framework PASTOR',RU:'Фреймворк PASTOR'},
+   content:{
+    PT:`<h3>P·A·S·T·O·R — O Teu Script de Copywriting</h3>
+<h4>P — Problem</h4><p>Identifica o problema que o cliente potencial tem. Fala em linguagem que ele reconhece.</p>
+<h4>A — Amplify</h4><p>Mostra o custo real do problema — dor futura é mais poderosa que dor presente.</p>
+<h4>S — Story / Solution</h4><p>Conta uma história de alguém na mesma situação. A BBG como bridge.</p>
+<h4>T — Transformation</h4><p>Descreve resultados concretos: +40% contactos, 3 semanas para visibilidade.</p>
+<h4>O — Offer</h4><p>Beauty Audit €47 → diagnóstico → plano de acção → decisão informada.</p>
+<h4>R — Response</h4><p>Call to action único e claro. "Posso enviar-te a análise hoje?"</p>`,
+    EN:`<h3>P·A·S·T·O·R — Your Copywriting Script</h3>
+<h4>P — Problem</h4><p>Identify the problem the prospect has. Speak in language they recognise.</p>
+<h4>A — Amplify</h4><p>Show the real cost of the problem — future pain is more powerful than present pain.</p>
+<h4>S — Story / Solution</h4><p>Tell a story about someone in the same situation. BBG as the bridge.</p>
+<h4>T — Transformation</h4><p>Describe concrete results: +40% contacts, 3 weeks to visibility.</p>
+<h4>O — Offer</h4><p>Beauty Audit €47 → diagnosis → action plan → informed decision.</p>
+<h4>R — Response</h4><p>Single, clear call to action. "Can I send you the analysis today?"</p>`,
+    ES:`<h3>P·A·S·T·O·R — Tu Script de Copywriting</h3>
+<h4>P — Problema</h4><p>Identifica el problema que tiene el cliente potencial. Habla en su lenguaje.</p>
+<h4>A — Amplificar</h4><p>Muestra el coste real del problema — el dolor futuro es más poderoso que el presente.</p>
+<h4>S — Historia / Solución</h4><p>Cuenta una historia de alguien en la misma situación. BBG como puente.</p>
+<h4>T — Transformación</h4><p>Describe resultados concretos: +40% contactos, 3 semanas para visibilidad.</p>
+<h4>O — Oferta</h4><p>Beauty Audit €47 → diagnóstico → plan de acción → decisión informada.</p>
+<h4>R — Respuesta</h4><p>Una única llamada a la acción clara. "¿Puedo enviarte el análisis hoy?"</p>`,
+    RU:`<h3>P·A·S·T·O·R — Твой Скрипт Копирайтинга</h3>
+<h4>P — Проблема</h4><p>Определи проблему потенциального клиента. Говори на языке который он понимает.</p>
+<h4>A — Усиление</h4><p>Покажи реальную стоимость проблемы — будущая боль сильнее настоящей.</p>
+<h4>S — История / Решение</h4><p>Расскажи историю кого-то в похожей ситуации. BBG как мост к решению.</p>
+<h4>T — Трансформация</h4><p>Опиши конкретные результаты: +40% обращений, 3 недели до видимости.</p>
+<h4>O — Предложение</h4><p>Beauty Audit €47 → диагностика → план действий → осознанное решение.</p>
+<h4>R — Ответное действие</h4><p>Единственный чёткий призыв к действию. "Могу прислать анализ сегодня?"</p>`
+   }},
+  {id:'apahstidoa',title:{PT:'Framework APAHSTIDOA',EN:'APAHSTIDOA Framework',ES:'Framework APAHSTIDOA',RU:'Фреймворк APAHSTIDOA'},
+   content:{
+    PT:`<h3>Modelo de Abordagem BBG — 10 Passos</h3>
+<h4>A — Atenção</h4><p>DM personalizada com observação específica. Nunca genérico.</p>
+<h4>P — Problema</h4><p>Identifica o problema concreto: Google, Instagram, website, concorrentes.</p>
+<h4>A — Autoridade</h4><p>Resultados reais: Pamela K +40%, Alicante, 3 semanas. Específico vende.</p>
+<h4>H — Hipótese</h4><p>"Acredito que consegues X em Y semanas se resolvermos Z."</p>
+<h4>S — Solução</h4><p>O audit gratuito como primeiro passo sem risco.</p>
+<h4>T — Testemunho</h4><p>Prova social relevante: PMU para PMU, salão para salão.</p>
+<h4>I — Inversão de risco</h4><p>Reforça: primeiro passo completamente gratuito.</p>
+<h4>D — Decisão</h4><p>Pede micro-decisão: "Posso enviar-te o audit?" — não "Queres ser cliente?"</p>
+<h4>O — Oferta</h4><p>Após audit: proposta com 3 pacotes GOOD/BETTER/BEST.</p>
+<h4>A — Acção</h4><p>Follow-up: Dia 3, Dia 7. Nunca mais de 3 mensagens não solicitadas.</p>`,
+    EN:`<h3>BBG Outreach Model — 10 Steps</h3>
+<h4>A — Attention</h4><p>Personalised DM with a specific observation. Never generic.</p>
+<h4>P — Problem</h4><p>Identify the concrete problem: Google, Instagram, website, competitors.</p>
+<h4>A — Authority</h4><p>Real results: Pamela K +40%, Alicante, 3 weeks. Specific sells.</p>
+<h4>H — Hypothesis</h4><p>"I believe you can achieve X in Y weeks if we solve Z."</p>
+<h4>S — Solution</h4><p>The free audit as a first risk-free step.</p>
+<h4>T — Testimonial</h4><p>Relevant social proof: PMU for PMU, salon for salon.</p>
+<h4>I — Risk Inversion</h4><p>Reinforce: first step is completely free.</p>
+<h4>D — Decision</h4><p>Ask for a micro-decision: "Can I send you the audit?" — not "Do you want to be a client?"</p>
+<h4>O — Offer</h4><p>After the audit: proposal with 3 packages GOOD/BETTER/BEST.</p>
+<h4>A — Action</h4><p>Follow-up: Day 3, Day 7. Never more than 3 unsolicited messages.</p>`,
+    ES:`<h3>Modelo de Contacto BBG — 10 Pasos</h3>
+<h4>A — Atención</h4><p>DM personalizado con observación específica. Nunca genérico.</p>
+<h4>P — Problema</h4><p>Identifica el problema concreto: Google, Instagram, web, competidores.</p>
+<h4>A — Autoridad</h4><p>Resultados reales: Pamela K +40%, Alicante, 3 semanas. Lo específico vende.</p>
+<h4>H — Hipótesis</h4><p>"Creo que puedes lograr X en Y semanas si resolvemos Z."</p>
+<h4>S — Solución</h4><p>El audit gratuito como primer paso sin riesgo.</p>
+<h4>T — Testimonio</h4><p>Prueba social relevante: PMU para PMU, salón para salón.</p>
+<h4>I — Inversión del riesgo</h4><p>Refuerza: primer paso completamente gratuito.</p>
+<h4>D — Decisión</h4><p>Pide una micro-decisión: "¿Puedo enviarte el audit?" — no "¿Quieres ser cliente?"</p>
+<h4>O — Oferta</h4><p>Tras el audit: propuesta con 3 paquetes GOOD/BETTER/BEST.</p>
+<h4>A — Acción</h4><p>Follow-up: Día 3, Día 7. Nunca más de 3 mensajes no solicitados.</p>`,
+    RU:`<h3>Модель Контакта BBG — 10 Шагов</h3>
+<h4>A — Внимание</h4><p>Персональный DM с конкретным наблюдением. Никогда не шаблонный.</p>
+<h4>P — Проблема</h4><p>Определи конкретную проблему: Google, Instagram, сайт, конкуренты.</p>
+<h4>A — Авторитет</h4><p>Реальные результаты: Pamela K +40%, Аликанте, 3 недели. Конкретика продаёт.</p>
+<h4>H — Гипотеза</h4><p>"Верю, что ты достигнешь X за Y недель если мы решим Z."</p>
+<h4>S — Решение</h4><p>Бесплатный аудит как первый шаг без риска.</p>
+<h4>T — Отзыв</h4><p>Релевантное социальное доказательство: ПМУ для ПМУ, салон для салона.</p>
+<h4>I — Инверсия риска</h4><p>Подчеркни: первый шаг полностью бесплатный.</p>
+<h4>D — Решение</h4><p>Проси микро-решение: "Могу прислать аудит?" — не "Хочешь стать клиентом?"</p>
+<h4>O — Предложение</h4><p>После аудита: предложение с 3 пакетами GOOD/BETTER/BEST.</p>
+<h4>A — Действие</h4><p>Follow-up: День 3, День 7. Не более 3 незапрошенных сообщений.</p>`
+   }},
+  {id:'discovery',title:{PT:'Discovery Call 30 min',EN:'Discovery Call 30 min',ES:'Discovery Call 30 min',RU:'Discovery Call 30 мин'},
+   content:{
+    PT:`<h3>Estrutura — 30 Minutos</h3>
+<h4>0:00–2:00 — Rapport</h4><p>Agradece. Confirma 30 min. Pergunta como correu o dia. Humaniza.</p>
+<h4>2:00–10:00 — Diagnóstico</h4><ul><li>"Conta-me sobre o teu negócio — há quanto tempo?"</li><li>"Como é que os clientes te encontram hoje?"</li><li>"Qual é o teu maior problema de crescimento?"</li><li>"Se pudesses resolver uma coisa amanhã, qual seria?"</li></ul>
+<h4>10:00–18:00 — Apresentação BBG</h4><p>Apresenta com base nos problemas identificados. Usa exemplos concretos.</p>
+<h4>18:00–24:00 — Proposta</h4><p>GOOD (Beauty Audit €47) / BETTER / BEST. Qual faz sentido agora?</p>
+<h4>24:00–28:00 — Objecções</h4><p>Usa os scripts. Não empurres — resolve dúvidas genuínas.</p>
+<h4>28:00–30:00 — Próximos passos</h4><p>Define acção concreta antes de desligar. Data de entrega do audit.</p>`,
+    EN:`<h3>Structure — 30 Minutes</h3>
+<h4>0:00–2:00 — Rapport</h4><p>Thank them. Confirm 30 min. Ask how their day went. Be human.</p>
+<h4>2:00–10:00 — Diagnosis</h4><ul><li>"Tell me about your business — how long have you been going?"</li><li>"How do clients find you today?"</li><li>"What is your biggest growth challenge?"</li><li>"If you could fix one thing tomorrow, what would it be?"</li></ul>
+<h4>10:00–18:00 — BBG Presentation</h4><p>Present based on the problems identified. Use concrete examples.</p>
+<h4>18:00–24:00 — Proposal</h4><p>GOOD (Beauty Audit €47) / BETTER / BEST. Which makes sense right now?</p>
+<h4>24:00–28:00 — Objections</h4><p>Use the scripts. Don't push — resolve genuine doubts.</p>
+<h4>28:00–30:00 — Next steps</h4><p>Define a concrete action before hanging up. Audit delivery date.</p>`,
+    ES:`<h3>Estructura — 30 Minutos</h3>
+<h4>0:00–2:00 — Rapport</h4><p>Agradece. Confirma 30 min. Pregunta cómo fue el día. Humaniza.</p>
+<h4>2:00–10:00 — Diagnóstico</h4><ul><li>"Cuéntame sobre tu negocio — ¿cuánto llevas?"</li><li>"¿Cómo te encuentran los clientes hoy?"</li><li>"¿Cuál es tu mayor desafío de crecimiento?"</li><li>"Si pudieras resolver algo mañana, ¿qué sería?"</li></ul>
+<h4>10:00–18:00 — Presentación BBG</h4><p>Presenta basado en los problemas identificados. Usa ejemplos concretos.</p>
+<h4>18:00–24:00 — Propuesta</h4><p>GOOD (Beauty Audit €47) / BETTER / BEST. ¿Cuál tiene sentido ahora?</p>
+<h4>24:00–28:00 — Objeciones</h4><p>Usa los scripts. No presiones — resuelve dudas genuinas.</p>
+<h4>28:00–30:00 — Próximos pasos</h4><p>Define una acción concreta antes de colgar. Fecha de entrega del audit.</p>`,
+    RU:`<h3>Структура — 30 Минут</h3>
+<h4>0:00–2:00 — Раппорт</h4><p>Поблагодари. Подтверди 30 мин. Спроси как прошёл день. Будь человечным.</p>
+<h4>2:00–10:00 — Диагностика</h4><ul><li>"Расскажи о своём бизнесе — как давно работаешь?"</li><li>"Как клиенты находят тебя сегодня?"</li><li>"Какая твоя главная проблема роста?"</li><li>"Если бы ты мог решить одну вещь завтра, что это было бы?"</li></ul>
+<h4>10:00–18:00 — Презентация BBG</h4><p>Представь основываясь на выявленных проблемах. Используй конкретные примеры.</p>
+<h4>18:00–24:00 — Предложение</h4><p>GOOD (Beauty Audit €47) / BETTER / BEST. Что имеет смысл прямо сейчас?</p>
+<h4>24:00–28:00 — Возражения</h4><p>Используй скрипты. Не дави — решай реальные сомнения.</p>
+<h4>28:00–30:00 — Следующие шаги</h4><p>Определи конкретное действие до конца звонка. Дата доставки аудита.</p>`
+   }},
+  {id:'risco',title:{PT:'Modelo Risco Invertido',EN:'Inverted Risk Model',ES:'Modelo Riesgo Invertido',RU:'Модель инвертированного риска'},
+   content:{
+    PT:`<h3>Risco Invertido — A Estratégia BBG</h3>
+<h4>A Fórmula</h4><ul><li><strong>Cold call:</strong> "Má/Boa notícia" → cria curiosidade, quebra padrão</li><li><strong>Audit gratuito:</strong> Entrega real sem custo → prova competência</li><li><strong>Relatório 48h:</strong> Urgência + profissionalismo</li><li><strong>Proposta após valor:</strong> Só preços depois de provar valor</li></ul>
+<h4>Por que funciona</h4><p>O cliente recebeu valor antes de decidir. Risco dele: zero. Risco BBG: 2-3h de trabalho. Confiança estabelecida = conversão alta.</p>
+<h4>Follow-up Rules</h4><ul><li>Máximo 3 tentativas não solicitadas</li><li>Dia 0: primeiro contacto / Dia 3: follow-up gentil / Dia 7: última mensagem</li><li>Depois: silêncio total — preserva reputação</li></ul>`,
+    EN:`<h3>Inverted Risk — The BBG Strategy</h3>
+<h4>The Formula</h4><ul><li><strong>Cold call:</strong> "Bad/Good news" → creates curiosity, breaks the pattern</li><li><strong>Free audit:</strong> Real delivery at no cost → proves competence</li><li><strong>48h report:</strong> Urgency + professionalism</li><li><strong>Proposal after value:</strong> Prices only after proving value</li></ul>
+<h4>Why it works</h4><p>The client received value before deciding. Their risk: zero. BBG risk: 2-3h of work. Trust established = high conversion.</p>
+<h4>Follow-up Rules</h4><ul><li>Maximum 3 unsolicited attempts</li><li>Day 0: first contact / Day 3: gentle follow-up / Day 7: last message</li><li>After: complete silence — preserves reputation</li></ul>`,
+    ES:`<h3>Riesgo Invertido — La Estrategia BBG</h3>
+<h4>La Fórmula</h4><ul><li><strong>Cold call:</strong> "Mala/Buena noticia" → crea curiosidad, rompe el patrón</li><li><strong>Audit gratuito:</strong> Entrega real sin coste → demuestra competencia</li><li><strong>Informe 48h:</strong> Urgencia + profesionalismo</li><li><strong>Propuesta tras valor:</strong> Precios sólo después de demostrar valor</li></ul>
+<h4>Por qué funciona</h4><p>El cliente recibió valor antes de decidir. Su riesgo: cero. Riesgo BBG: 2-3h de trabajo. Confianza establecida = alta conversión.</p>
+<h4>Reglas de Follow-up</h4><ul><li>Máximo 3 intentos no solicitados</li><li>Día 0: primer contacto / Día 3: follow-up suave / Día 7: último mensaje</li><li>Después: silencio total — preserva la reputación</li></ul>`,
+    RU:`<h3>Инвертированный Риск — Стратегия BBG</h3>
+<h4>Формула</h4><ul><li><strong>Холодный звонок:</strong> "Плохая/Хорошая новость" → создаёт любопытство, ломает шаблон</li><li><strong>Бесплатный аудит:</strong> Реальная доставка без затрат → доказывает компетентность</li><li><strong>Отчёт за 48ч:</strong> Срочность + профессионализм</li><li><strong>Предложение после ценности:</strong> Цены только после доказательства ценности</li></ul>
+<h4>Почему это работает</h4><p>Клиент получил ценность до принятия решения. Его риск: ноль. Риск BBG: 2-3ч работы. Доверие установлено = высокая конверсия.</p>
+<h4>Правила Follow-up</h4><ul><li>Максимум 3 незапрошенные попытки</li><li>День 0: первый контакт / День 3: мягкий follow-up / День 7: последнее сообщение</li><li>После: полная тишина — сохраняет репутацию</li></ul>`
+   }},
+  {id:'prices',title:{PT:'Política de Preços',EN:'Price Policy',ES:'Política de Precios',RU:'Ценовая политика'},
+   content:{
+    PT:`<table class="price-table"><tr><th>Serviço</th><th>Preço</th><th>Tipo</th></tr>
+<tr><td>Beauty Audit</td><td class="price-fixed">€47</td><td>FIXO</td></tr>
+<tr><td>Branding</td><td>min €400</td><td>—</td></tr>
+<tr><td>Website</td><td>min €800</td><td>—</td></tr>
+<tr><td>Branding + Website</td><td>min €1.100</td><td>—</td></tr>
+<tr><td>Full Acceleration</td><td>min €2.800</td><td>—</td></tr>
+<tr><td>Landing Page Educador</td><td>min €1.300</td><td>—</td></tr>
+<tr><td colspan="3" style="padding-top:10px;font-weight:700;color:#C5A059">Planos Mensais</td></tr>
+<tr><td>Visibility</td><td>€99/mês</td><td>Mensal</td></tr>
+<tr><td>Growth</td><td>€249/mês</td><td>Mensal</td></tr>
+<tr><td>Authority</td><td>€549/mês</td><td>Mensal</td></tr></table>`,
+    EN:`<table class="price-table"><tr><th>Service</th><th>Price</th><th>Type</th></tr>
+<tr><td>Beauty Audit</td><td class="price-fixed">€47</td><td>FIXED</td></tr>
+<tr><td>Branding</td><td>min €400</td><td>—</td></tr>
+<tr><td>Website</td><td>min €800</td><td>—</td></tr>
+<tr><td>Branding + Website</td><td>min €1,100</td><td>—</td></tr>
+<tr><td>Full Acceleration</td><td>min €2,800</td><td>—</td></tr>
+<tr><td>Educator Landing Page</td><td>min €1,300</td><td>—</td></tr>
+<tr><td colspan="3" style="padding-top:10px;font-weight:700;color:#C5A059">Monthly Plans</td></tr>
+<tr><td>Visibility</td><td>€99/mo</td><td>Monthly</td></tr>
+<tr><td>Growth</td><td>€249/mo</td><td>Monthly</td></tr>
+<tr><td>Authority</td><td>€549/mo</td><td>Monthly</td></tr></table>`,
+    ES:`<table class="price-table"><tr><th>Servicio</th><th>Precio</th><th>Tipo</th></tr>
+<tr><td>Beauty Audit</td><td class="price-fixed">€47</td><td>FIJO</td></tr>
+<tr><td>Branding</td><td>min €400</td><td>—</td></tr>
+<tr><td>Website</td><td>min €800</td><td>—</td></tr>
+<tr><td>Branding + Website</td><td>min €1.100</td><td>—</td></tr>
+<tr><td>Full Acceleration</td><td>min €2.800</td><td>—</td></tr>
+<tr><td>Landing Page Educador</td><td>min €1.300</td><td>—</td></tr>
+<tr><td colspan="3" style="padding-top:10px;font-weight:700;color:#C5A059">Planes Mensuales</td></tr>
+<tr><td>Visibility</td><td>€99/mes</td><td>Mensual</td></tr>
+<tr><td>Growth</td><td>€249/mes</td><td>Mensual</td></tr>
+<tr><td>Authority</td><td>€549/mes</td><td>Mensual</td></tr></table>`,
+    RU:`<table class="price-table"><tr><th>Услуга</th><th>Цена</th><th>Тип</th></tr>
+<tr><td>Beauty Audit</td><td class="price-fixed">€47</td><td>ФИКС</td></tr>
+<tr><td>Branding</td><td>мин €400</td><td>—</td></tr>
+<tr><td>Website</td><td>мин €800</td><td>—</td></tr>
+<tr><td>Branding + Website</td><td>мин €1.100</td><td>—</td></tr>
+<tr><td>Full Acceleration</td><td>мин €2.800</td><td>—</td></tr>
+<tr><td>Лендинг для преподавателя</td><td>мин €1.300</td><td>—</td></tr>
+<tr><td colspan="3" style="padding-top:10px;font-weight:700;color:#C5A059">Ежемесячные планы</td></tr>
+<tr><td>Visibility</td><td>€99/мес</td><td>Ежемес.</td></tr>
+<tr><td>Growth</td><td>€249/мес</td><td>Ежемес.</td></tr>
+<tr><td>Authority</td><td>€549/мес</td><td>Ежемес.</td></tr></table>`
+   }},
+  {id:'links',title:{PT:'Links Rápidos',EN:'Quick Links',ES:'Enlaces Rápidos',RU:'Быстрые ссылки'},
+   isLinks:true,
+   links:[
+     {name:'BBG Website',url:'https://beautyboostglobal.oneapp.dev'},
+     {name:'Instagram BBG',url:'https://www.instagram.com/beautyboostglobal'},
+     {name:'Email BBG',url:'mailto:infobeautyboostglobal@gmail.com'},
+     {name:'WhatsApp BBG',url:'https://wa.me/34624107689'},
+     {name:'Sales Command Center',url:'https://beautyboostglobalsalescenter.oneapp.dev'},
+     {name:'Dashboard Manager',url:'https://beautyboostglobal-dashboard-manager-3-26.oneapp.dev'}
+   ]}
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let lang = 'EN';
+let activeFilter = 'all';
+let clients = [];
+const STORAGE_KEY = 'bbg_hub_data';
+
+// ─── UTILITY ──────────────────────────────────────────────────────────────────
+function t(key) { return (T[lang]&&T[lang][key]) || (T.EN[key]) || key; }
+function toast(msg) {
+  const ct = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  ct.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),10);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),300); },2600);
+}
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({lang, clients}));
+}
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) { const d=JSON.parse(raw); if(d.lang) lang=d.lang; if(d.clients) clients=d.clients; }
+  } catch(e){}
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify({lang,clients,exportedAt:new Date().toISOString(),version:'1.1'},null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bbg-hub-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); toast(t('toast_saved'));
+}
+function importData(event) {
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if(d.clients) clients=d.clients;
+      if(d.lang){ lang=d.lang; applyLang(); }
+      saveData(); renderJourney(); toast(t('toast_imported'));
+    } catch(err){ alert('Invalid JSON file'); }
+  };
+  reader.readAsText(file); event.target.value='';
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────────────────────────────
+function setLang(l) { lang=l; applyLang(); saveData(); }
+function applyLang() {
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===lang));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(T[lang]&&T[lang][k]) el.textContent=T[lang][k]; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const k=el.getAttribute('data-i18n-placeholder'); if(T[lang]&&T[lang][k]) el.placeholder=T[lang][k]; });
+  document.getElementById('btn-export').textContent = t('btn_export');
+  document.getElementById('btn-import').textContent = t('btn_import');
+  document.getElementById('btn-daily').innerHTML = '☀️ '+t('daily_title');
+  renderTemplates(); renderScripts(); renderJourney(); renderKnowledge(); updateJourneyBadge();
+}
+
+// ─── TEMPLATES ────────────────────────────────────────────────────────────────
+function setFilter(cat,btn) {
+  activeFilter=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderTemplates();
+}
+function getCatBadge(cat) {
+  const cls={sales:'badge-sales',delivery:'badge-delivery',instagram:'badge-instagram',management:'badge-management',branding:'badge-branding'};
+  const labels={sales:t('cat_sales_label')||t('cat_sales'),delivery:t('cat_delivery_label')||t('cat_delivery'),instagram:'INSTAGRAM',management:t('cat_management_label')||t('cat_management'),branding:'BRANDING'};
+  return `<span class="badge ${cls[cat]||''}">${labels[cat]||cat.toUpperCase()}</span>`;
+}
+function getTypeBadge(type) {
+  const cls={CANVA:'badge-canva',GDOCS:'badge-gdocs',GSHEETS:'badge-gsheets'};
+  return `<span class="badge ${cls[type]||'badge-canva'}">${type}</span>`;
+}
+function getOpenBtnText(tmpl) {
+  if(tmpl.type==='GSHEETS') return `📊 ${t('btn_open_sheets')}`;
+  if(tmpl.type==='GDOCS') return `📄 ${t('btn_open_docs')}`;
+  return `🔗 ${t('btn_open_canva')}`;
+}
+function renderTemplates() {
+  const grid = document.getElementById('template-grid');
+  const search = (document.getElementById('template-search').value||'').toLowerCase();
+  const filtered = TEMPLATES.filter(tmpl => {
+    const name = (tmpl.name[lang]||tmpl.name.EN||'').toLowerCase();
+    const matchText = name.includes(search)||tmpl.id.toLowerCase().includes(search);
+    const matchCat = activeFilter==='all'||tmpl.cat===activeFilter;
+    return matchText&&matchCat;
+  });
+  if(!filtered.length){ grid.innerHTML='<div class="no-results">🔍 No templates found</div>'; return; }
+  grid.innerHTML = filtered.map(tmpl => {
+    const hasPreview = !!PREVIEW_DATA[tmpl.id];
+    return `<div class="template-card">
+      <div class="card-header">
+        <span class="card-num">${tmpl.id}</span>
+        <div class="card-badges">${getCatBadge(tmpl.cat)}${getTypeBadge(tmpl.type)}</div>
+      </div>
+      <div class="card-name">${tmpl.name[lang]||tmpl.name.EN}</div>
+      <div class="card-actions">
+        <a href="${tmpl.url}" target="_blank" class="btn-canva">${getOpenBtnText(tmpl)}</a>
+        ${hasPreview?`<button class="btn-preview" onclick="openPreview('${tmpl.id}')">${t('btn_preview')}</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TEMPLATE PREVIEW ─────────────────────────────────────────────────────────
+function openPreview(id) {
+  const tmpl = TEMPLATES.find(t=>t.id===id);
+  const pd = PREVIEW_DATA[id];
+  if(!tmpl||!pd) return;
+  const url = tmpl.url;
+  const ck = registerCopy(url);
+  document.getElementById('preview-content').innerHTML = `
+    <div class="preview-header">
+      <div>
+        <div class="modal-title" style="margin-bottom:4px">${tmpl.name[lang]||tmpl.name.EN}</div>
+        <div class="preview-dims">${pd.dims}</div>
+      </div>
+    </div>
+    <ul class="preview-list">
+      ${pd.pages.map(p=>`<li><span class="preview-bullet">◆</span><span>${p}</span></li>`).join('')}
+    </ul>
+    <div style="margin-bottom:10px">
+      <span style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Quando usar:</span><br>
+      <span class="preview-tag">${pd.when}</span>
+    </div>
+    <div class="preview-footer">
+      <a href="${url}" target="_blank" class="btn-canva" style="flex:1;max-width:200px">${getOpenBtnText(tmpl)}</a>
+      <button class="btn-secondary" onclick="closeModal('modal-preview')">${t('btn_close')}</button>
+    </div>`;
+  document.getElementById('modal-preview').classList.add('open');
+}
+
+// ─── SCRIPTS ─────────────────────────────────────────────────────────────────
+function renderScripts() {
+  const container = document.getElementById('scripts-container');
+  container.innerHTML = SCRIPTS_DATA.map((cat,ci) => {
+    const title = cat.title[lang]||cat.title.EN;
+    const count = (cat.scripts||[]).length;
+    const bodyHTML = (cat.scripts||[]).map(s => {
+      const ck = registerCopy(s.body);
+      return `<div class="script-item">
+        <div class="script-header">
+          <span class="script-title">${s.title}</span>
+          <span class="script-lang-tag">${s.lang}</span>
+        </div>
+        <div class="script-body">${s.body}</div>
+        <button class="btn-copy" data-ck="${ck}" onclick="copyByKey(this.dataset.ck,this)">${t('btn_copy')}</button>
+      </div>`;
+    }).join('');
+    return `<div class="script-category" id="scat-${ci}">
+      <div class="category-header" onclick="toggleCat('scat-${ci}')">
+        <span class="category-title">${title}</span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <span class="category-count">${count} items</span>
+          <span class="chevron">⌄</span>
+        </span>
+      </div>
+      <div class="category-body">${bodyHTML}</div>
+    </div>`;
+  }).join('');
+}
+function toggleCat(id){ document.getElementById(id).classList.toggle('open'); }
+
+// ─── PROPOSALS ────────────────────────────────────────────────────────────────
+function generateProposal() {
+  const v = id => document.getElementById(id).value||'';
+  const business=v('p-business')||'[BUSINESS]', contact=v('p-contact')||'[NAME]';
+  const handle=v('p-handle')||'@handle', type=v('p-type');
+  const city=v('p-city')||'[CITY]', date=v('p-date')||new Date().toLocaleDateString();
+  const prob1=v('p-prob1')||'[Problem 1]', prob2=v('p-prob2')||'[Problem 2]', prob3=v('p-prob3')||'[Problem 3]';
+  const betterName=v('p-better-name')||'Branding + Website';
+  const betterVal=v('p-better-val')||'1100', bestVal=v('p-best-val')||'2800';
+  const pLang=v('p-lang');
+  const templates = {
+    PT:`━━━━━━━━━━━━━━━━━━━━━━━━\nBEAUTY BOOST GLOBAL\nProposta Personalizada\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara: ${contact} · ${business}\nInstagram: ${handle}\nTipo: ${type} · ${city}\nData: ${date}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nANÁLISE DO TEU NEGÓCIO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n❌ ${prob1}\n❌ ${prob2}\n❌ ${prob3}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nA NOSSA PROPOSTA\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n✅ GOOD — Beauty Audit\n€47 · Diagnóstico completo + plano\n\n✅ BETTER — ${betterName}\n€${betterVal} · Solução completa\n\n✅ BEST — Full Acceleration\n€${bestVal} · Sistema completo\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nGARANTIA BBG\n━━━━━━━━━━━━━━━━━━━━━━━━\nSe não ficares satisfeito, devolvemos o valor.\n\nBogdan · Beauty Boost Global\n📱 wa.me/34624107689\n🌐 beautyboostglobal.oneapp.dev`,
+    EN:`━━━━━━━━━━━━━━━━━━━━━━━━\nBEAUTY BOOST GLOBAL\nPersonalised Proposal\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nTo: ${contact} · ${business}\nInstagram: ${handle}\nType: ${type} · ${city}\nDate: ${date}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nYOUR BUSINESS ANALYSIS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n❌ ${prob1}\n❌ ${prob2}\n❌ ${prob3}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nOUR PROPOSAL\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n✅ GOOD — Beauty Audit\n€47 · Complete diagnosis + action plan\n\n✅ BETTER — ${betterName}\n€${betterVal} · Complete solution\n\n✅ BEST — Full Acceleration\n€${bestVal} · Complete growth system\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nBBG GUARANTEE\n━━━━━━━━━━━━━━━━━━━━━━━━\nNot satisfied? Full refund. No questions.\n\nBogdan · Beauty Boost Global\n📱 wa.me/34624107689\n🌐 beautyboostglobal.oneapp.dev`,
+    ES:`━━━━━━━━━━━━━━━━━━━━━━━━\nBEAUTY BOOST GLOBAL\nPropuesta Personalizada\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara: ${contact} · ${business}\nInstagram: ${handle}\nTipo: ${type} · ${city}\nFecha: ${date}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nANÁLISIS DE TU NEGOCIO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n❌ ${prob1}\n❌ ${prob2}\n❌ ${prob3}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nNUESTRA PROPUESTA\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n✅ GOOD — Beauty Audit\n€47 · Diagnóstico completo + plan\n\n✅ BETTER — ${betterName}\n€${betterVal} · Solución completa\n\n✅ BEST — Full Acceleration\n€${bestVal} · Sistema completo\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nGARANTÍA BBG\n━━━━━━━━━━━━━━━━━━━━━━━━\nSi no estás satisfecho, devolvemos tu inversión.\n\nBogdan · Beauty Boost Global\n📱 wa.me/34624107689\n🌐 beautyboostglobal.oneapp.dev`,
+    RU:`━━━━━━━━━━━━━━━━━━━━━━━━\nBEAUTY BOOST GLOBAL\nПерсональное предложение\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nКому: ${contact} · ${business}\nInstagram: ${handle}\nТип: ${type} · ${city}\nДата: ${date}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nАНАЛИЗ ТВОЕГО БИЗНЕСА\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n❌ ${prob1}\n❌ ${prob2}\n❌ ${prob3}\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nНАШЕ ПРЕДЛОЖЕНИЕ\n━━━━━━━━━━━━━━━━━━━━━━━━\n\n✅ GOOD — Beauty Audit\n€47 · Полная диагностика + план\n\n✅ BETTER — ${betterName}\n€${betterVal} · Полное решение\n\n✅ BEST — Full Acceleration\n€${bestVal} · Полная система\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nГАРАНТИЯ BBG\n━━━━━━━━━━━━━━━━━━━━━━━━\nНе доволен/довольна? Полный возврат.\n\nБогдан · Beauty Boost Global\n📱 wa.me/34624107689\n🌐 beautyboostglobal.oneapp.dev`
+  };
+  document.getElementById('proposal-output').textContent = templates[pLang]||templates.EN;
+}
+function copyProposal() {
+  const text = document.getElementById('proposal-output').textContent;
+  if(text&&text!==t('proposal_placeholder')) copyText(text);
+}
+
+// ─── JOURNEY ─────────────────────────────────────────────────────────────────
+function getDaysSince(dateStr) {
+  if(!dateStr) return 0;
+  return Math.floor((new Date()-new Date(dateStr))/(1000*60*60*24));
+}
+function getPhase(days,client) {
+  if(client.cycleComplete) return {key:'phase_done',cls:'phase-done',action:false};
+  if(days<=2) return {key:'phase_0',cls:'phase-waiting',action:false};
+  if(days===3) return {key:'phase_3',cls:'phase-pending',action:true,scripts:[41,42,43,44]};
+  if(days>3&&days<7) return {key:'phase_wait1',cls:'phase-waiting',action:false};
+  if(days===7) return {key:'phase_7',cls:'phase-pending',action:true,scripts:[45,46,47,48]};
+  if(days>7&&days<14) return {key:'phase_wait2',cls:'phase-waiting',action:false};
+  if(days===14) return {key:'phase_14',cls:'phase-pending',action:true,scripts:[49,50,51,52]};
+  if(days>14&&days<21) return {key:'phase_wait3',cls:'phase-waiting',action:false};
+  if(days===21) return {key:'phase_21',cls:'phase-pending',action:true,scripts:[49,50,51,52]};
+  if(days>21&&days<30) return {key:'phase_followup',cls:'phase-waiting',action:false};
+  if(days>=30) return {key:'phase_30',cls:'phase-pending',action:true,scripts:[53,54,55,56]};
+  return {key:'phase_done',cls:'phase-done',action:false};
+}
+function renderJourney() {
+  const grid=document.getElementById('client-grid');
+  const empty=document.getElementById('journey-empty');
+  document.getElementById('stat-total').textContent=clients.length;
+  let pending=0,done=0;
+  if(!clients.length){ empty.style.display='block'; grid.innerHTML=''; grid.appendChild(empty); document.getElementById('stat-pending').textContent=0; document.getElementById('stat-done').textContent=0; return; }
+  empty.style.display='none';
+  grid.innerHTML=clients.map((c,i)=>{
+    const days=getDaysSince(c.delivery);
+    const phase=getPhase(days,c);
+    if(c.cycleComplete) done++; else if(phase.action) pending++;
+    const sids=JSON.stringify(phase.scripts||[]);
+    const actionBtns=phase.action?`<button class="btn-sm btn-sm-gold" onclick='viewScripts(${sids},"${phase.key}")'>${t('btn_view_msg')}</button><button class="btn-sm btn-sm-done" onclick="markDone(${i})">${t('btn_mark_done')}</button>`:''
+    return `<div class="client-card ${phase.action?'action-needed':''}">
+      <div class="client-name">${c.name}</div>
+      <div class="client-meta">${c.type} · ${c.service}${c.plan&&c.plan!='none'?' · '+c.plan:''}</div>
+      <div class="phase-badge ${phase.cls}">${t(phase.key)}</div>
+      <div class="days-counter">📅 ${days} ${t('days_since')}</div>
+      <div class="client-actions">${actionBtns}<button class="btn-sm btn-sm-danger" onclick="deleteClient(${i})">${t('btn_delete')}</button></div>
+    </div>`;
+  }).join('');
+  document.getElementById('stat-pending').textContent=pending;
+  document.getElementById('stat-done').textContent=done;
+  updateJourneyBadge();
+}
+function updateJourneyBadge() {
+  let p=0;
+  clients.forEach(c=>{ if(!c.cycleComplete&&getPhase(getDaysSince(c.delivery),c).action) p++; });
+  const b=document.getElementById('journey-badge');
+  if(p>0){b.textContent=p;b.classList.add('show');}else b.classList.remove('show');
+}
+function viewScripts(scriptIds,phaseKey) {
+  document.getElementById('modal-script-title').textContent=t(phaseKey)||'Scripts';
+  const body=document.getElementById('modal-script-body');
+  const found=scriptIds.map(id=>SCRIPT_LOOKUP[id]).filter(Boolean);
+  body.innerHTML=found.map(s=>{
+    const ck=registerCopy(s.body);
+    return `<div style="background:#0d0d0d;border:1px solid #222;border-radius:6px;padding:12px">
+      <div style="font-size:10px;font-weight:700;color:#C5A059;margin-bottom:5px">${s.lang} · ${s.title}</div>
+      <div style="font-size:13px;color:#ccc;line-height:1.7;white-space:pre-wrap;margin-bottom:8px">${s.body}</div>
+      <button class="btn-copy" data-ck="${ck}" onclick="copyByKey(this.dataset.ck,this)">${t('btn_copy')}</button>
+    </div>`;
+  }).join('');
+  document.getElementById('modal-script').classList.add('open');
+}
+function openAddClient() {
+  document.getElementById('c-delivery').value=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-add-client').classList.add('open');
+}
+function addClient() {
+  const name=document.getElementById('c-name').value.trim();
+  if(!name) return;
+  clients.push({name,type:document.getElementById('c-type').value,service:document.getElementById('c-service').value,delivery:document.getElementById('c-delivery').value,plan:document.getElementById('c-plan').value,cycleComplete:false,addedAt:new Date().toISOString()});
+  saveData(); renderJourney(); closeModal('modal-add-client'); toast(t('toast_client_added'));
+  document.getElementById('c-name').value=''; document.getElementById('c-service').value='';
+}
+function markDone(i){ clients[i].cycleComplete=true; saveData(); renderJourney(); }
+function deleteClient(i){ if(confirm('Delete this client?')){ clients.splice(i,1); saveData(); renderJourney(); } }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ─── KNOWLEDGE BASE ───────────────────────────────────────────────────────────
+function renderKnowledge() {
+  const container=document.getElementById('knowledge-container');
+  container.innerHTML=KNOWLEDGE.map((sec,si)=>{
+    const title=sec.title[lang]||sec.title.EN;
+    let body='';
+    if(sec.isLinks){
+      body=`<div>${sec.links.map(lk=>{
+        const ck=registerCopy(lk.url);
+        return `<div class="quick-link">
+          <div><div class="quick-link-name">${lk.name}</div><div class="quick-link-url">${lk.url}</div></div>
+          <div class="quick-link-actions">
+            <button class="btn-sm btn-sm-outline" data-ck="${ck}" onclick="copyByKey(this.dataset.ck,this)">${t('copy_link')}</button>
+            <a href="${lk.url}" target="_blank" class="btn-sm btn-sm-gold" style="text-decoration:none">${t('open_link')}</a>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    } else {
+      const contentStr = (sec.content && typeof sec.content === 'object')
+        ? (sec.content[lang] || sec.content.PT || sec.content.EN || '')
+        : (sec.content || '');
+      body=`<div class="kb-content">${contentStr}</div>`;
+    }
+    return `<div class="kb-section" id="kb-${si}">
+      <div class="kb-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="kb-title">${title}</span><span class="chevron">⌄</span>
+      </div>
+      <div class="kb-body">${body}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── MODULE NAVIGATION ────────────────────────────────────────────────────────
+function showModule(idx) {
+  document.querySelectorAll('.module').forEach((m,i)=>m.classList.toggle('active',i===idx));
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+
+// ─── DAILY FOCUS ─────────────────────────────────────────────────────────────
+const DM_TEMPLATES = {
+  pmu:{
+    PT:'Olá [HANDLE] 👋 Vi o teu perfil e o teu trabalho em PMU é incrível — os resultados falam por si. Reparei que quando pesquiso PMU na tua cidade no Google o teu nome não aparece. Trabalho exclusivamente com profissionais da beleza. Queres que te envie uma análise gratuita do teu perfil?',
+    EN:"Hi [HANDLE] 👋 I came across your profile and your PMU work is seriously impressive. I noticed when I search PMU in your city on Google your name doesn't come up. I work exclusively with beauty professionals. Would you like a free analysis of your profile?",
+    ES:'Hola [HANDLE] 👋 Vi tu perfil y tu trabajo en PMU es increíble. Noté que cuando busco PMU en tu ciudad en Google tu nombre no aparece. Trabajo exclusivamente con profesionales de la belleza. ¿Quieres que te envíe un análisis gratuito?',
+    RU:'Привет [HANDLE] 👋 Видел твой профиль — работа по ПМУ невероятная. Заметил, что при поиске ПМУ в твоём городе в Google твоё имя не появляется. Работаю исключительно с бьюти-профессионалами. Хочешь пришлю бесплатный анализ?'
+  },
+  hair:{
+    PT:'Olá [HANDLE] 👋 Vi o teu salão no Instagram — ótimo trabalho. Reparei que não tens website e novos clientes que pesquisam no Google não te encontram. Trabalho só com salões e profissionais da beleza. Posso enviar-te uma análise gratuita?',
+    EN:"Hi [HANDLE] 👋 Came across your salon on Instagram — great work. I noticed you don't have a website and new clients searching Google can't find you. I work exclusively with salons. Can I send you a free analysis?",
+    ES:'Hola [HANDLE] 👋 Vi tu salón en Instagram — muy buen trabajo. Noté que no tienes web y nuevos clientes que buscan en Google no te encuentran. Trabajo solo con salones. ¿Puedo enviarte un análisis gratuito?',
+    RU:'Привет [HANDLE] 👋 Видел твой салон в Instagram — отличная работа. Заметил, что нет сайта и новые клиенты из Google тебя не находят. Работаю только с салонами. Могу прислать бесплатный анализ?'
+  },
+  nail:{
+    PT:'Olá [HANDLE] 👋 Os teus designs são incríveis. Reparei que não tens website e a tua bio não tem preços nem localização. Trabalho exclusivamente com profissionais da beleza. Queres uma análise gratuita?',
+    EN:"Hi [HANDLE] 👋 Your nail designs are stunning. I noticed you don't have a website and your bio doesn't have prices or location. I work exclusively with beauty professionals. Would you like a free analysis?",
+    ES:'Hola [HANDLE] 👋 Tus diseños son increíbles. Noté que no tienes web y tu bio no tiene precios ni ubicación. Trabajo exclusivamente con profesionales de la belleza. ¿Quieres un análisis gratuito?',
+    RU:'Привет [HANDLE] 👋 Твои дизайны ногтей невероятны. Заметил, что нет сайта и в био нет цен и местоположения. Работаю исключительно с бьюти-профессионалами. Хочешь бесплатный анализ?'
+  },
+  educator:{
+    PT:'Olá [HANDLE] 👋 Vi os teus cursos e a tua comunidade é muito forte. Reparei que ainda vendes principalmente pelos Stories. Trabalho com educadores de beleza para construir sistemas de venda sem depender do algoritmo. Queres que te mostre como?',
+    EN:"Hi [HANDLE] 👋 I checked out your courses and your community is really strong. I noticed you still sell mainly through Instagram Stories. I work with beauty educators to build sales systems that don't depend on the algorithm. Would you like me to show you how?",
+    ES:'Hola [HANDLE] 👋 Vi tus cursos y tu comunidad es muy fuerte. Noté que todavía vendes principalmente por Stories. Trabajo con educadores para construir sistemas de venta sin depender del algoritmo. ¿Quieres que te muestre cómo?',
+    RU:'Привет [HANDLE] 👋 Посмотрел твои курсы — сообщество очень сильное. Заметил, что всё ещё продаёшь в основном через Stories. Работаю с преподавателями для построения систем продаж без зависимости от алгоритма. Показать как?'
+  }
+};
+
+let lastDMText = '';
+
+function openDailyFocus() {
+  // Build today's actions
+  const pending = clients.filter(c=>!c.cycleComplete&&getPhase(getDaysSince(c.delivery),c).action);
+  const actList = document.getElementById('daily-actions-list');
+  if(pending.length===0){
+    actList.innerHTML=`<div style="color:#888;font-size:13px;padding:10px 0">${t('daily_no_actions')}</div>`;
+  } else {
+    actList.innerHTML=pending.map((c,i)=>{
+      const days=getDaysSince(c.delivery);
+      const phase=getPhase(days,c);
+      const idx=clients.indexOf(c);
+      const sids=JSON.stringify(phase.scripts||[]);
+      return `<div class="daily-client-row">
+        <div>
+          <div class="daily-client-name">${c.name}</div>
+          <div class="daily-client-phase">${t(phase.key)}</div>
+        </div>
+        <button class="btn-sm btn-sm-gold" onclick='viewScripts(${sids},"${phase.key}");closeModal("modal-daily")'>${t('btn_view_msg')}</button>
+      </div>`;
+    }).join('');
+  }
+  // Stats
+  const activeCount=clients.filter(c=>!c.cycleComplete).length;
+  let nextRenewal='—';
+  const subscribed=clients.filter(c=>c.plan&&c.plan!='none'&&c.delivery);
+  if(subscribed.length){
+    subscribed.sort((a,b)=>new Date(b.delivery)-new Date(a.delivery));
+    const newest=subscribed[0];
+    const rd=new Date(newest.delivery); rd.setDate(rd.getDate()+30);
+    nextRenewal=rd.toLocaleDateString();
+  }
+  document.getElementById('daily-stats').innerHTML=`
+    <div class="daily-stat"><span class="daily-stat-num">${pending.length}</span><div class="daily-stat-label">${t('stat_pending')}</div></div>
+    <div class="daily-stat"><span class="daily-stat-num">${activeCount}</span><div class="daily-stat-label">${t('stat_active')}</div></div>
+    <div class="daily-stat"><span class="daily-stat-num" style="font-size:16px">${nextRenewal}</span><div class="daily-stat-label">${t('stat_next_renewal')}</div></div>`;
+  // Set DM lang to current lang
+  document.getElementById('dm-lang').value=lang;
+  document.getElementById('dm-output').textContent=t('dm_placeholder');
+  document.getElementById('dm-copy-btn').style.display='none';
+  document.getElementById('modal-daily').classList.add('open');
+}
+
+function generateDM() {
+  const handle=document.getElementById('dm-handle').value.trim()||'[NOME]';
+  const segment=document.getElementById('dm-segment').value;
+  const dmLang=document.getElementById('dm-lang').value;
+  const tpl=(DM_TEMPLATES[segment]&&DM_TEMPLATES[segment][dmLang])||DM_TEMPLATES.pmu.EN;
+  lastDMText=tpl.replace(/\[HANDLE\]/g,handle);
+  document.getElementById('dm-output').textContent=lastDMText;
+  document.getElementById('dm-copy-btn').style.display='inline-flex';
+}
+function copyDM(btn){ copyByKey(registerCopy(lastDMText),btn); }
+
+// ─── PUSH NOTIFICATIONS ───────────────────────────────────────────────────────
+function generateNotifIcon() {
+  try {
+    const c=document.createElement('canvas'); c.width=64; c.height=64;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#C5A059'; ctx.fillRect(0,0,64,64);
+    ctx.fillStyle='#000'; ctx.font='bold 36px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('B',32,32);
+    return c.toDataURL();
+  } catch(e){ return ''; }
+}
+
+function checkAndNotify() {
+  if(Notification.permission!=='granted') return;
+  const today=new Date().toDateString();
+  let notifData={};
+  try { notifData=JSON.parse(localStorage.getItem('bbg_notif_sent')||'{}'); } catch(e){}
+  const icon=generateNotifIcon();
+  clients.forEach(c=>{
+    if(c.cycleComplete) return;
+    const days=getDaysSince(c.delivery);
+    const phase=getPhase(days,c);
+    if(!phase.action) return;
+    const key=c.name+'_'+phase.key;
+    if(notifData[key]===today) return;
+    try {
+      new Notification(t('notif_title'),{body:`${c.name} — ${t(phase.key)}`,icon});
+      notifData[key]=today;
+    } catch(e){}
+  });
+  localStorage.setItem('bbg_notif_sent',JSON.stringify(notifData));
+}
+
+function initNotifications() {
+  if(!('Notification' in window)) return;
+  if(Notification.permission==='granted'){ checkAndNotify(); setInterval(checkAndNotify,3600000); return; }
+  if(Notification.permission==='denied') return;
+  // First time ask
+  setTimeout(()=>{
+    if(confirm(t('notif_ask'))){
+      Notification.requestPermission().then(p=>{ if(p==='granted'){ checkAndNotify(); setInterval(checkAndNotify,3600000); } });
+    }
+  },3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  loadData();
+  document.getElementById('p-date').value=new Date().toISOString().split('T')[0];
+  applyLang();
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===lang));
+  renderTemplates(); renderScripts(); renderJourney(); renderKnowledge();
+  document.querySelectorAll('.modal-overlay').forEach(ov=>ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); }));
+  document.getElementById('p-lang').value=lang;
+  initNotifications();
+});
+</script>
+</body>
+</html>
