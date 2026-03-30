@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBG · Command Center</title>
+
+  <!-- PWA Manifest (inline) -->
+  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22BBG%20Command%20Center%22%2C%22short_name%22%3A%22BBG%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23C5A059%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%25270%25200%252064%252064%2527%253E%253Crect%2520width%3D%252764%2527%2520height%3D%252764%2527%2520fill%3D%2527%2523000%2527%2F%253E%253Ctext%2520x%3D%252732%2527%2520y%3D%252745%2527%2520font-size%3D%252736%2527%2520text-anchor%3D%2527middle%2527%2520fill%3D%2527%2523C5A059%2527%253EB%253C%2F%2520text%253E%253C%2F%2520svg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Favicon inline SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23000'/><text x='32' y='46' font-size='38' text-anchor='middle' fill='%23C5A059' font-family='serif' font-weight='700'>B</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C5A059;
+      --gold-dim: rgba(197, 160, 89, 0.08);
+      --gold-mid: rgba(197, 160, 89, 0.15);
+      --gold-glow: rgba(197, 160, 89, 0.25);
+      --black: #000000;
+      --sidebar-bg: #0A0A0A;
+      --border-dark: #1A1A1A;
+      --text-white: #FFFFFF;
+      --text-muted: #888888;
+      --text-dim: #666666;
+      --text-faint: #444444;
+      --sidebar-w: 210px;
+      --header-h: 50px;
+      --status-online: #3ecf6a;
+      --status-offline: #e74c3c;
+      --status-checking: #f39c12;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--black);
+      color: var(--text-white);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--black);
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 0 18px;
+      z-index: 1000;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .version {
+      font-family: 'Poppins', sans-serif;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Active system breadcrumb in header */
+    #header-system {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #header-system.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .header-sep {
+      color: var(--text-faint);
+      font-size: 13px;
+      font-weight: 300;
+    }
+
+    #header-system-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #datetime {
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Header action buttons */
+    .header-btn {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .header-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .header-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Spinning animation for reload button */
+    .header-btn.spinning .btn-icon {
+      animation: spin-once 0.5s ease-out;
+    }
+
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .header-btn[data-tip]::after,
+    .nav-btn[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: var(--text-white);
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+      padding: 5px 9px;
+      border-radius: 5px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 9999;
+    }
+
+    .header-btn[data-tip]::before,
+    .nav-btn[data-tip]::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 3px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: #333;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 9999;
+    }
+
+    .header-btn[data-tip]:hover::after,
+    .header-btn[data-tip]:hover::before {
+      opacity: 1;
+    }
+
+    /* Hamburger – mobile only */
+    #hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    #hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* Keyboard shortcut hint badge */
+    .kbd-hint {
+      font-size: 9px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--text-faint);
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 3px;
+      padding: 1px 4px;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── SIDEBAR ─────────────────────────────────────────────── */
+    #sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--header-h));
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 900;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-items {
+      display: flex;
+      flex-direction: column;
+      padding-top: 8px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 64px;
+      padding: 0 14px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      border-left: 3px solid transparent;
+      text-align: left;
+      transition: all 0.2s ease;
+      position: relative;
+      text-decoration: none;
+      width: 100%;
+    }
+
+    .nav-btn:hover {
+      border-left-color: #333;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .nav-btn:hover .nav-open-btn {
+      opacity: 1;
+    }
+
+    .nav-btn.active {
+      border-left-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .nav-btn.active .nav-label,
+    .nav-btn.active .nav-icon {
+      color: var(--gold);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .nav-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .nav-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: color 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-sublabel {
+      font-family: 'Poppins', sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s;
+    }
+
+    /* Status dot */
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--status-checking);
+      transition: background 0.4s ease;
+      box-shadow: 0 0 0 0 transparent;
+    }
+
+    .status-dot.online {
+      background: var(--status-online);
+      box-shadow: 0 0 5px rgba(62, 207, 106, 0.5);
+    }
+
+    .status-dot.offline {
+      background: var(--status-offline);
+    }
+
+    .status-dot.checking {
+      background: var(--status-checking);
+      animation: pulse-checking 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-checking {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Open-in-new-tab icon on nav item hover */
+    .nav-open-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #2a2a2a;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-decoration: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .nav-open-btn:hover {
+      background: var(--gold-mid);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Active dot — push left since open-btn takes right */
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      right: 36px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border-dark);
+      margin: 4px 16px;
+    }
+
+    /* ─── SIDEBAR FOOTER ──────────────────────────────────────── */
+    .sidebar-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .footer-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 6px 0;
+      transition: opacity 0.2s;
+    }
+
+    .footer-link:hover { opacity: 0.7; }
+
+    .footer-link-icon { font-size: 14px; }
+
+    .footer-link-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .footer-version {
+      font-family: 'Poppins', sans-serif;
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-top: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Keyboard shortcuts legend in footer */
+    .kbd-legend {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kbd-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kbd {
+      font-size: 9px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--text-faint);
+      background: #111;
+      border: 1px solid #1e1e1e;
+      border-radius: 3px;
+      padding: 1px 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .kbd-desc {
+      font-size: 10px;
+      color: var(--text-faint);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ─── MAIN AREA ───────────────────────────────────────────── */
+    #main {
+      position: fixed;
+      top: var(--header-h);
+      left: var(--sidebar-w);
+      right: 0;
+      bottom: 0;
+      background: var(--black);
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Fullscreen mode */
+    body.fullscreen #sidebar {
+      transform: translateX(-100%);
+    }
+
+    body.fullscreen #main {
+      left: 0;
+    }
+
+    body.fullscreen #header-system {
+      opacity: 1 !important;
+      transform: translateX(0) !important;
+    }
+
+    /* ─── IFRAME ──────────────────────────────────────────────── */
+    #content-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #content-frame.loaded {
+      opacity: 1;
+    }
+
+    /* ─── LOADING OVERLAY ─────────────────────────────────────── */
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 10;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(197,160,89,0.15);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.4s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+      100% { content: ''; }
+    }
+
+    /* ─── ERROR OVERLAY ───────────────────────────────────────── */
+    #error-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 9;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #error-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .error-icon {
+      font-size: 36px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .error-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .error-desc {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    .error-btn {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: transparent;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .error-btn:hover {
+      background: var(--gold);
+      color: var(--black);
+    }
+
+    .error-url-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      word-break: break-all;
+      max-width: 380px;
+    }
+
+    /* ─── MOBILE OVERLAY ──────────────────────────────────────── */
+    #sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 850;
+    }
+
+    /* ─── TOAST NOTIFICATION ──────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: var(--text-white);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 6px;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      #hamburger { display: flex; }
+      #datetime { display: none; }
+      .kbd-legend { display: none; }
+
+      #sidebar {
+        transform: translateX(-100%);
+        top: var(--header-h);
+        z-index: 950;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.6);
+      }
+
+      #sidebar.open {
+        transform: translateX(0);
+      }
+
+      #sidebar-overlay.open {
+        display: block;
+      }
+
+      #main {
+        left: 0;
+      }
+
+      body.fullscreen #sidebar {
+        transform: translateX(-100%);
+      }
+    }
+
+    @media (min-width: 769px) {
+      #hamburger { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── HEADER ─────────────────────────────────────────── -->
+  <header id="header">
+    <div class="header-left">
+      <button id="hamburger" aria-label="Menu" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="logo">BBG · Command Center</span>
+      <span class="version">v2.0</span>
+      <!-- Active system breadcrumb -->
+      <div id="header-system">
+        <span class="header-sep">›</span>
+        <span id="header-system-name"></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="datetime"></span>
+
+      <!-- Reload button -->
+      <button class="header-btn" id="reload-btn" onclick="reloadCurrent()" data-tip="Recarregar sistema (R)" aria-label="Recarregar">
+        <span class="btn-icon">↺</span>
+      </button>
+
+      <!-- Open in new tab -->
+      <a class="header-btn" id="open-tab-btn" href="#" target="_blank" rel="noopener" data-tip="Abrir em nova tab (T)" aria-label="Abrir em nova tab">
+        <span class="btn-icon">↗</span>
+      </a>
+
+      <!-- Fullscreen toggle -->
+      <button class="header-btn" id="fullscreen-btn" onclick="toggleFullscreen()" data-tip="Ocultar sidebar (F)" aria-label="Fullscreen">
+        <span class="btn-icon" id="fs-icon">⤢</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ─── SIDEBAR OVERLAY (mobile) ──────────────────────── -->
+  <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ─── SIDEBAR ───────────────────────────────────────── -->
+  <aside id="sidebar">
+    <nav class="nav-items" id="nav-items">
+      <!-- Dynamically rendered by JS -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="footer-link" href="https://beautyboostglobal.com" target="_blank" rel="noopener">
+        <span class="footer-link-icon">🌐</span>
+        <span class="footer-link-text">BBG Website</span>
+      </a>
+      <div class="footer-version">Command Center v2.0</div>
+
+      <!-- Keyboard shortcuts legend -->
+      <div class="kbd-legend">
+        <div class="kbd-row">
+          <span class="kbd">Ctrl 1-3</span>
+          <span class="kbd-desc">Navegar sistema</span>
+        </div>
+        <div class="kbd-row">
+          <span class="kbd">R</span>
+          <span class="kbd-desc">Recarregar</span>
+        </div>
+        <div class="kbd-row">
+          <span class="kbd">F</span>
+          <span class="kbd-desc">Fullscreen</span>
+        </div>
+        <div class="kbd-row">
+          <span class="kbd">T</span>
+          <span class="kbd-desc">Nova tab</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT AREA ─────────────────────────────── -->
+  <main id="main">
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay">
+      <div class="spinner"></div>
+      <span class="loading-text">A carregar<span class="loading-dots"></span></span>
+    </div>
+
+    <!-- Error overlay -->
+    <div id="error-overlay">
+      <div class="error-icon">⚠️</div>
+      <div class="error-title">Sistema não disponível no iframe</div>
+      <div class="error-desc">Este sistema não pode ser carregado directamente aqui. Abre-o numa nova tab:</div>
+      <a id="error-open-btn" class="error-btn" href="#" target="_blank" rel="noopener">
+        ↗ Abrir em nova tab
+      </a>
+      <div id="error-url" class="error-url-label"></div>
+    </div>
+
+    <!-- The iframe -->
+    <iframe
+      id="content-frame"
+      src="about:blank"
+      title="BBG System"
+      allow="fullscreen"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+    ></iframe>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script>
+    /* ─── CONFIG ──────────────────────────────────────────── */
+    const SYSTEMS = [
+      {
+        id: 0,
+        label: 'Operations Hub',
+        sublabel: 'Templates · Scripts · Journey',
+        icon: '⚙️',
+        url: 'https://beautyboostglobal-operations-hub.onrender.com'
+      },
+      {
+        id: 1,
+        label: 'Sales Center',
+        sublabel: 'Pipeline · MRR · Prospecção',
+        icon: '📊',
+        url: 'https://beautyboostglobalsalescenter.oneapp.dev'
+      },
+      {
+        id: 2,
+        label: 'Dashboard',
+        sublabel: 'KPIs · Financeiro · Analytics',
+        icon: '📈',
+        url: 'https://beautyboostglobal-dashboard-manager-3-26.oneapp.dev'
+      }
+    ];
+
+    const LS_KEY        = 'bbg_cc_active';
+    const LS_VISITED    = 'bbg_cc_visited';
+    const LS_FULLSCREEN = 'bbg_cc_fullscreen';
+
+    /* ─── STATE ───────────────────────────────────────────── */
+    let currentIndex  = null;
+    let loadTimer     = null;
+    let statusTimers  = [];
+    let visitedTimes  = {};  // { index: timestamp }
+    let statusCache   = {};  // { url: 'online'|'offline'|'checking' }
+
+    /* ─── DOM REFS ────────────────────────────────────────── */
+    const iframe          = document.getElementById('content-frame');
+    const loadOverlay     = document.getElementById('loading-overlay');
+    const errorOverlay    = document.getElementById('error-overlay');
+    const errorBtn        = document.getElementById('error-open-btn');
+    const errorUrl        = document.getElementById('error-url');
+    const sidebar         = document.getElementById('sidebar');
+    const sideOverlay     = document.getElementById('sidebar-overlay');
+    const navItems        = document.getElementById('nav-items');
+    const headerSystem    = document.getElementById('header-system');
+    const headerSystemName= document.getElementById('header-system-name');
+    const openTabBtn      = document.getElementById('open-tab-btn');
+    const reloadBtn       = document.getElementById('reload-btn');
+    const toast           = document.getElementById('toast');
+
+    /* ─── RENDER NAV ──────────────────────────────────────── */
+    function renderNav() {
+      navItems.innerHTML = '';
+      SYSTEMS.forEach((sys, i) => {
+        const lastVisited = visitedTimes[i];
+        const timeStr     = lastVisited ? relativeTime(lastVisited) : sys.sublabel;
+
+        const btn = document.createElement('button');
+        btn.className = 'nav-btn';
+        btn.id = `btn-${i}`;
+        btn.setAttribute('data-tip', sys.url);
+
+        btn.innerHTML = `
+          <span class="nav-icon">${sys.icon}</span>
+          <div class="nav-text">
+            <span class="nav-label">${sys.label}</span>
+            <span class="nav-sublabel" id="sublabel-${i}">${timeStr}</span>
+          </div>
+          <span class="status-dot checking" id="status-${i}"></span>
+          <a class="nav-open-btn" href="${sys.url}" target="_blank" rel="noopener"
+             onclick="event.stopPropagation()" title="Abrir em nova tab">↗</a>
+        `;
+
+        btn.addEventListener('click', (e) => {
+          // Don't navigate if clicking the open-in-new-tab button
+          if (e.target.closest('.nav-open-btn')) return;
+          navigate(i);
+        });
+
+        navItems.appendChild(btn);
+
+        // Add divider between items
+        if (i < SYSTEMS.length - 1) {
+          const div = document.createElement('div');
+          div.className = 'nav-divider';
+          navItems.appendChild(div);
+        }
+      });
+    }
+
+    /* ─── DATE / TIME ─────────────────────────────────────── */
+    function updateClock() {
+      const now  = new Date();
+      const date = now.toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      const time = now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('datetime').textContent = `${date}  ${time}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* ─── RELATIVE TIME ───────────────────────────────────── */
+    function relativeTime(ts) {
+      const diff = Date.now() - ts;
+      const m = Math.floor(diff / 60000);
+      const h = Math.floor(diff / 3600000);
+      const d = Math.floor(diff / 86400000);
+      if (m < 1)  return 'Agora mesmo';
+      if (m < 60) return `há ${m}min`;
+      if (h < 24) return `há ${h}h`;
+      return `há ${d}d`;
+    }
+
+    /* ─── STATUS CHECK ────────────────────────────────────── */
+    function checkStatus(index) {
+      const sys = SYSTEMS[index];
+      const dot = document.getElementById(`status-${index}`);
+      if (!dot) return;
+
+      dot.className = 'status-dot checking';
+
+      // Use fetch with no-cors to ping the URL
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6000);
+
+      fetch(sys.url, { method: 'HEAD', mode: 'no-cors', signal: controller.signal })
+        .then(() => {
+          clearTimeout(timeout);
+          dot.className = 'status-dot online';
+          statusCache[sys.url] = 'online';
+        })
+        .catch(() => {
+          clearTimeout(timeout);
+          dot.className = 'status-dot offline';
+          statusCache[sys.url] = 'offline';
+        });
+    }
+
+    function checkAllStatuses() {
+      SYSTEMS.forEach((_, i) => checkStatus(i));
+    }
+
+    /* ─── NAVIGATION ──────────────────────────────────────── */
+    function navigate(index) {
+      if (index === currentIndex) {
+        closeSidebar();
+        return;
+      }
+
+      currentIndex = index;
+      const system = SYSTEMS[index];
+
+      // Save last visited time
+      visitedTimes[index] = Date.now();
+      try { localStorage.setItem(LS_VISITED, JSON.stringify(visitedTimes)); } catch(e) {}
+      try { localStorage.setItem(LS_KEY, index); } catch(e) {}
+
+      // Update active button states
+      document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+
+      // Update header breadcrumb
+      headerSystemName.textContent = system.label;
+      headerSystem.classList.add('visible');
+
+      // Update header action buttons
+      openTabBtn.href = system.url;
+
+      // Hide error, show loading, reset iframe opacity
+      errorOverlay.classList.remove('visible');
+      loadOverlay.classList.remove('hidden');
+      iframe.classList.remove('loaded');
+
+      // Start error detection timer (8s)
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => {
+        showError(system.url);
+      }, 8000);
+
+      // Load iframe
+      iframe.src = system.url;
+
+      // Close mobile sidebar
+      closeSidebar();
+    }
+
+    /* ─── RELOAD ──────────────────────────────────────────── */
+    function reloadCurrent() {
+      if (currentIndex === null) return;
+
+      // Spin animation
+      reloadBtn.classList.add('spinning');
+      setTimeout(() => reloadBtn.classList.remove('spinning'), 500);
+
+      const system = SYSTEMS[currentIndex];
+
+      errorOverlay.classList.remove('visible');
+      loadOverlay.classList.remove('hidden');
+      iframe.classList.remove('loaded');
+
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => showError(system.url), 8000);
+
+      // Force reload by appending cache-bust param
+      iframe.src = system.url + (system.url.includes('?') ? '&' : '?') + '_r=' + Date.now();
+
+      showToast(`A recarregar ${system.label}…`);
+    }
+
+    /* ─── FULLSCREEN ──────────────────────────────────────── */
+    function toggleFullscreen() {
+      const isFS = document.body.classList.toggle('fullscreen');
+      document.getElementById('fs-icon').textContent = isFS ? '⤡' : '⤢';
+      document.getElementById('fullscreen-btn').setAttribute('data-tip',
+        isFS ? 'Mostrar sidebar (F)' : 'Ocultar sidebar (F)');
+      try { localStorage.setItem(LS_FULLSCREEN, isFS ? '1' : '0'); } catch(e) {}
+      showToast(isFS ? 'Sidebar ocultada' : 'Sidebar visível');
+    }
+
+    /* ─── IFRAME LOAD EVENTS ──────────────────────────────── */
+    iframe.addEventListener('load', () => {
+      clearTimeout(loadTimer);
+
+      let blocked = false;
+      try {
+        const doc = iframe.contentDocument;
+        if (doc && doc.body && doc.body.innerHTML === '' && iframe.src !== 'about:blank') {
+          blocked = true;
+        }
+      } catch(e) {
+        // Cross-origin — loaded fine
+      }
+
+      if (blocked) {
+        showError(SYSTEMS[currentIndex] ? SYSTEMS[currentIndex].url : '#');
+      } else {
+        loadOverlay.classList.add('hidden');
+        errorOverlay.classList.remove('visible');
+        iframe.classList.add('loaded');
+
+        // Update sublabel with last visited time
+        if (currentIndex !== null) {
+          const sub = document.getElementById(`sublabel-${currentIndex}`);
+          if (sub) sub.textContent = 'Agora mesmo';
+        }
+      }
+    });
+
+    iframe.addEventListener('error', () => {
+      clearTimeout(loadTimer);
+      if (currentIndex !== null) showError(SYSTEMS[currentIndex].url);
+    });
+
+    function showError(url) {
+      loadOverlay.classList.add('hidden');
+      errorOverlay.classList.add('visible');
+      errorBtn.href = url;
+      errorUrl.textContent = url;
+      iframe.src = 'about:blank';
+    }
+
+    /* ─── MOBILE SIDEBAR ──────────────────────────────────── */
+    function toggleSidebar() {
+      const open = sidebar.classList.toggle('open');
+      sideOverlay.classList.toggle('open', open);
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sideOverlay.classList.remove('open');
+    }
+
+    /* ─── TOAST ───────────────────────────────────────────── */
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    /* ─── KEYBOARD SHORTCUTS ──────────────────────────────── */
+    document.addEventListener('keydown', (e) => {
+      // Don't fire inside iframe or input fields
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      // Ctrl/Cmd + 1/2/3 — navigate systems
+      if ((e.ctrlKey || e.metaKey) && ['1','2','3'].includes(e.key)) {
+        e.preventDefault();
+        navigate(parseInt(e.key) - 1);
+        return;
+      }
+
+      // R — reload
+      if (e.key === 'r' || e.key === 'R') {
+        if (!e.ctrlKey && !e.metaKey) {
+          reloadCurrent();
+        }
+        return;
+      }
+
+      // F — fullscreen toggle
+      if (e.key === 'f' || e.key === 'F') {
+        if (!e.ctrlKey && !e.metaKey) {
+          toggleFullscreen();
+        }
+        return;
+      }
+
+      // T — open in new tab
+      if (e.key === 't' || e.key === 'T') {
+        if (!e.ctrlKey && !e.metaKey && currentIndex !== null) {
+          window.open(SYSTEMS[currentIndex].url, '_blank');
+          showToast(`Aberto em nova tab`);
+        }
+        return;
+      }
+    });
+
+    /* ─── INIT ────────────────────────────────────────────── */
+    function init() {
+      // Load visited times
+      try {
+        const stored = localStorage.getItem(LS_VISITED);
+        if (stored) visitedTimes = JSON.parse(stored);
+      } catch(e) {}
+
+      // Render nav with status dots
+      renderNav();
+
+      // Restore fullscreen preference
+      try {
+        const fs = localStorage.getItem(LS_FULLSCREEN);
+        if (fs === '1') {
+          document.body.classList.add('fullscreen');
+          document.getElementById('fs-icon').textContent = '⤡';
+        }
+      } catch(e) {}
+
+      // Restore last active system
+      let savedIndex = 0;
+      try {
+        const stored = localStorage.getItem(LS_KEY);
+        if (stored !== null) {
+          const parsed = parseInt(stored, 10);
+          if (!isNaN(parsed) && parsed >= 0 && parsed < SYSTEMS.length) {
+            savedIndex = parsed;
+          }
+        }
+      } catch(e) {}
+
+      navigate(savedIndex);
+
+      // Check all service statuses
+      checkAllStatuses();
+
+      // Re-check statuses every 60s
+      setInterval(checkAllStatuses, 60000);
+
+      // Update relative times every 30s
+      setInterval(() => {
+        SYSTEMS.forEach((sys, i) => {
+          const sub = document.getElementById(`sublabel-${i}`);
+          if (!sub) return;
+          if (visitedTimes[i]) {
+            sub.textContent = relativeTime(visitedTimes[i]);
+          }
+        });
+      }, 30000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
